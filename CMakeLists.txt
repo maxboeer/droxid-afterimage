@@ -7,6 +7,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_AUTOMOC ON)
+# A position-independent executable, so that address space layout
+# randomisation covers the program's own code on every toolchain, not only on
+# those that default to it.
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 include(GNUInstallDirs)
 
@@ -80,6 +84,23 @@ if(LayerShellQt_FOUND)
         src/overlay/LayerShellOverlayWindow.cpp src/overlay/LayerShellOverlayWindow.h)
     target_compile_definitions(dov PRIVATE DOV_HAVE_LAYERSHELL=1)
     target_link_libraries(dov PRIVATE LayerShellQt::Interface)
+    # Older LayerShellQt (Debian 13: 6.3, Ubuntu 25.10: 6.4) lacks some setters
+    # the overlay uses; LayerShellOverlayWindow.cpp falls back where it can.
+    include(CheckCXXSourceCompiles)
+    set(CMAKE_REQUIRED_LIBRARIES LayerShellQt::Interface)
+    function(dov_check_layershell_call name call)
+        check_cxx_source_compiles("
+            #include <LayerShellQt/Window>
+            int main() { LayerShellQt::Window::get(nullptr)->${call}; }"
+            DOV_LAYERSHELL_HAS_${name})
+        if(DOV_LAYERSHELL_HAS_${name})
+            target_compile_definitions(dov PRIVATE DOV_LAYERSHELL_HAS_${name}=1)
+        endif()
+    endfunction()
+    dov_check_layershell_call(DESIRED_SIZE "setDesiredSize(QSize())")
+    dov_check_layershell_call(SET_SCREEN "setScreen(nullptr)")
+    dov_check_layershell_call(ACTIVATE_ON_SHOW "setActivateOnShow(false)")
+    unset(CMAKE_REQUIRED_LIBRARIES)
 endif()
 if(KF6GlobalAccel_FOUND)
     target_sources(dov PRIVATE
@@ -148,7 +169,18 @@ target_link_libraries(dov PUBLIC
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Multimedia Qt6::Network Qt6::WebSockets
     Qt6::Widgets Qt6::DBus)
 
+# Qt's import scan only matters for static Qt. With a shared Qt the QML plugins
+# are loaded at run time, and the Qt of Debian and Ubuntu has no link targets
+# for them, which would make the scan warn about every module once per
+# executable.
+function(dov_skip_qml_import_scan target)
+    if(QT6_IS_SHARED_LIBS_BUILD)
+        set_target_properties(${target} PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN TRUE)
+    endif()
+endfunction()
+
 qt_add_executable(discord-overlay src/main.cpp)
+dov_skip_qml_import_scan(discord-overlay)
 target_compile_options(discord-overlay PRIVATE -Wall -Wextra -Wpedantic)
 # dovplugin carries the QML module's types and files of the static library.
 target_link_libraries(discord-overlay PRIVATE dov dovplugin)
@@ -162,6 +194,7 @@ install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/linux-discor
 option(DOV_BUILD_MANUAL_TESTS "Build the manual test programs under tests/manual" OFF)
 if(DOV_BUILD_MANUAL_TESTS)
     qt_add_executable(overlay-window-test tests/manual/overlay_window_test.cpp)
+    dov_skip_qml_import_scan(overlay-window-test)
     target_link_libraries(overlay-window-test PRIVATE dov)
     qt_add_executable(fullscreen-window-test tests/manual/fullscreen_window_test.cpp)
     target_link_libraries(fullscreen-window-test PRIVATE Qt6::Core Qt6::Gui)
@@ -175,6 +208,7 @@ if(BUILD_TESTING)
 
     function(dov_add_test name)
         qt_add_executable(${name} tests/auto/${name}.cpp)
+        dov_skip_qml_import_scan(${name})
         target_link_libraries(${name} PRIVATE dov dovplugin Qt6::Test)
         add_test(NAME ${name} COMMAND ${name})
         # No display server, and the user's config directory is redirected
@@ -192,3 +226,39 @@ if(BUILD_TESTING)
     dov_add_test(tst_editmode)
     dov_add_test(tst_remotecontrol)
 endif()
+
+# === Packaging =============================================================
+# `cpack -G DEB` and `cpack -G RPM` in a Release build tree configured with
+# -DCMAKE_INSTALL_PREFIX=/usr make an installable package for the distribution
+# the build runs on. The distribution-specific dependency lists are in
+# packaging/cpack/dependencies.cmake.
+
+# Full RELRO, which distribution toolchains do by default but a plain build
+# does not (lintian: hardening-no-bindnow).
+target_link_options(discord-overlay PRIVATE -Wl,-z,relro,-z,now)
+# qt_standard_project_setup() gives the installed binary $ORIGIN-relative run
+# paths; the system Qt is found through the system library path.
+set_target_properties(discord-overlay PROPERTIES INSTALL_RPATH "")
+install(FILES data/discord-overlay.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+
+set(CPACK_PACKAGE_NAME "linux-discord-overlay")
+set(CPACK_PACKAGE_VENDOR "maxboeer")
+set(CPACK_PACKAGE_CONTACT "maxboeer <maxboeer@users.noreply.github.com>")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/maxboeer/linux-discord-overlay")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "See the cameras of your voice call on top of your game")
+# Wrapped at 80 columns because that is what the Debian description wants.
+set(CPACK_PACKAGE_DESCRIPTION [[Discord Overlay shows the cameras and screen shares of everyone in your
+Discord voice call as small tiles on top of whatever you are doing, including
+full-screen games. The tiles are transparent to the mouse, so they never get in
+the way. It works on KDE Plasma, Sway, Hyprland and other Wayland desktops with
+layer-shell, and on X11.
+
+This is an unofficial tool, not affiliated with or endorsed by Discord Inc. It
+reads the video from the Discord desktop client running on the same computer,
+which requires modifying the client. Discord's terms of service do not allow
+that, so use it at your own risk.]])
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
+set(CPACK_STRIP_FILES TRUE)
+include(packaging/cpack/dependencies.cmake)
+include(CPack)

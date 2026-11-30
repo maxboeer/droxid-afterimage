@@ -1,0 +1,78 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH DISCORD-OVERLAY 1 "" "Discord Overlay"
+.SH NAME
+discord-overlay \- show the cameras of a Discord voice call on top of your windows
+.SH SYNOPSIS
+.B discord-overlay
+.RI [ option ]...
+.SH DESCRIPTION
+Shows the cameras and screen shares of everyone in your Discord voice call as
+small click-through tiles above all other windows, including fullscreen games.
+It reads the video from the Discord desktop client on the same computer; run
+.B discord-overlay \-\-setup
+once to make Discord start in the way this needs. This modifies the Discord
+client, which Discord's terms of service do not allow.
+.PP
+Only one overlay runs per session. The options that talk to a running overlay
+.RB ( \-\-settings ,
+.BR \-\-toggle ,
+.BR \-\-toggle\-edit ,
+.BR \-\-quit )
+use D-Bus.
+.SH OPTIONS
+.TP
+.BI \-\-backend " name"
+Overlay window technique: auto, layer-shell, x11 or window. The default is auto.
+.TP
+.BI \-\-source " name"
+Where the call data comes from: discord or mock. The default is discord.
+.TP
+.BI \-\-mock\-participants " count"
+Number of fake participants (1 to 12) for \-\-source mock. The default is 5.
+.TP
+.B \-\-edit
+Start in move-and-resize mode.
+.TP
+.B \-\-settings
+Open the settings window, of the running overlay if there is one.
+.TP
+.B \-\-toggle\-edit
+Tell the running overlay to start or stop move-and-resize mode, then exit.
+.TP
+.B \-\-toggle
+Tell the running overlay to show or hide itself, then exit.
+.TP
+.B \-\-quit
+Tell the running overlay to quit, then exit.
+.TP
+.BI \-\-instance " name"
+Run or address a separate instance with this name (for development).
+.TP
+.B \-\-setup
+Make Discord start with the DevTools port the overlay needs, then exit.
+.TP
+.B \-\-remove\-setup
+Undo \-\-setup, then exit.
+.TP
+.BI \-\-debug\-port " port"
+Connect to Discord's DevTools on this port instead of detecting it.
+.TP
+.B \-\-self\-test
+Show a generated test video from inside Discord instead of the real call.
+.TP
+.B \-\-verbose
+Log capture statistics and details.
+.TP
+.BI \-\-config " file"
+Use this settings file instead of the default one.
+.TP
+.B \-\-list\-screens
+Print the names of the connected screens and exit.
+.TP
+.BR \-h ", " \-\-help
+Print the options and exit.
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.SH SEE ALSO
+https://github.com/maxboeer/linux-discord-overlay
