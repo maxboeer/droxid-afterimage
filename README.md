@@ -55,11 +55,15 @@ on distributions whose own Qt is older than 6.8, such as Ubuntu 24.04.
 
 ### Arch Linux, Manjaro, EndeavourOS
 
-Build the package with the provided PKGBUILD (an AUR package is planned):
+Install [`droxid-afterimage`](https://aur.archlinux.org/packages/droxid-afterimage)
+from the AUR, with an AUR helper such as `yay` or `paru`:
 
-    git clone https://github.com/maxboeer/droxid-afterimage.git
-    cd droxid-afterimage/packaging/arch
-    cp PKGBUILD-git PKGBUILD
+    yay -S droxid-afterimage
+
+or by hand:
+
+    git clone https://aur.archlinux.org/droxid-afterimage.git
+    cd droxid-afterimage
     makepkg -si
 
 ### Debian, Ubuntu

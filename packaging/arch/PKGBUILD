@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: 0BSD
 # Maintainer: maxboeer <maxboeer@users.noreply.github.com>
 #
 # Release package, built from a tagged version.
@@ -6,15 +6,18 @@
 pkgname=droxid-afterimage
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Shows the cameras and screen shares of a Discord voice call as a click-through overlay"
+pkgdesc="Cameras and screen shares of a Discord voice call as a click-through overlay"
 arch=('x86_64' 'aarch64')
 url="https://github.com/maxboeer/droxid-afterimage"
 license=('GPL-3.0-or-later')
 depends=(
+    'glibc'
+    'libgcc'
+    'libstdc++'
     'qt6-base'
     'qt6-declarative'
     'qt6-multimedia'
-    'qt6-svg'
+    'qt6-svg' # image plugin that draws the tray and window icon
     'qt6-websockets'
     'layer-shell-qt'
     'kglobalaccel'

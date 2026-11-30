@@ -76,16 +76,35 @@ application is acceptable there.
 
 ## Arch Linux
 
-`packaging/arch/PKGBUILD` builds a tagged release, `PKGBUILD-git` the latest
-commit. Both run the tests in `check()`.
+`packaging/arch/PKGBUILD` builds a tagged release and is published in the AUR
+as [`droxid-afterimage`](https://aur.archlinux.org/packages/droxid-afterimage).
+`PKGBUILD-git` builds the latest commit and is not in the AUR:
 
     cd packaging/arch && cp PKGBUILD-git PKGBUILD && makepkg -si
 
-Publishing to the AUR (not done yet) means pushing the PKGBUILD together with
-its `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`) to
-`ssh://aur@aur.archlinux.org/droxid-afterimage.git` (and
-`droxid-afterimage-git.git`) from an AUR account. For the release package,
-set `pkgver` and replace `SKIP` with the tarball's checksum (`updpkgsums`).
+Both run the tests in `check()`. The AUR asks for package sources under the
+0BSD licence, so the two PKGBUILDs are 0BSD (`packaging/arch/LICENSE`); the
+program itself stays under the GPL.
+
+The AUR repository holds `PKGBUILD`, `LICENSE` and the generated `.SRCINFO`.
+To update it after a release, from an account that maintains the package:
+
+    git clone ssh://aur@aur.archlinux.org/droxid-afterimage.git aur-droxid-afterimage
+    cd aur-droxid-afterimage
+    cp ../packaging/arch/PKGBUILD ../packaging/arch/LICENSE .
+    # set pkgver, reset pkgrel to 1, then:
+    updpkgsums
+    makepkg -f                       # builds and runs the tests
+    namcap PKGBUILD ./*.pkg.tar.zst
+    makepkg --printsrcinfo > .SRCINFO
+    git add PKGBUILD .SRCINFO LICENSE
+    git commit -m "Update to <version>" && git push
+
+Copy the updated `PKGBUILD` back to `packaging/arch/` so that both stay the
+same. The checksum of a release tarball cannot be known before the tag exists,
+which is why it is filled in afterwards. Read the
+[AUR submission guidelines](https://wiki.archlinux.org/title/AUR_submission_guidelines)
+before changing anything about how the package is published.
 
 ## Debian, Ubuntu, Fedora, openSUSE
 
@@ -172,4 +191,4 @@ so that `--uninstall` removes exactly those.
 2. Commit, then tag and push: `git tag v0.2.0 && git push origin master v0.2.0`.
 3. The release workflow builds the packages and attaches them to a GitHub
    release for the tag. Check the release notes it created.
-4. Update the AUR packages (see above).
+4. Update the AUR package (see [Arch Linux](#arch-linux)).
