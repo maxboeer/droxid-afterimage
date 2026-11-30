@@ -1,9 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Flatpak
 
-# Builds the single-file Flatpak bundle. Run by hand from the Actions page to
-# try a branch, and called by the release workflow for tags.
+# Builds the single-file Flatpak bundle: whenever the manifest or this workflow
+# changes, by hand from the Actions page to try a branch, and when called by
+# the release workflow for a tag.
 on:
+  push:
+    paths:
+      - packaging/flatpak/**
+      - .github/workflows/flatpak.yml
   workflow_dispatch:
   workflow_call:
 

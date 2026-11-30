@@ -155,8 +155,9 @@ so that `--uninstall` removes exactly those.
 - `ci.yml` runs on every push and pull request: it builds with tests and the
   manual test programs and runs `ctest`, in containers of Arch Linux, Debian
   13, Ubuntu 26.04, Fedora 43 and 44, and openSUSE Tumbleweed.
-- `flatpak.yml` builds the Flatpak bundle. It can be started by hand from the
-  Actions page and is called by the release workflow.
+- `flatpak.yml` builds the Flatpak bundle when the manifest changes. It can
+  also be started by hand from the Actions page and is called by the release
+  workflow.
 - `release.yml` runs for tags named `v*`: it builds the `.deb` and `.rpm`
   packages and the Flatpak bundle, writes `SHA256SUMS`, and attaches
   everything to a GitHub release. It refuses a tag that does not match the
