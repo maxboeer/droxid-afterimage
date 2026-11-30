@@ -1,149 +1,219 @@
-# Discord Overlay
+# Discord Overlay for Linux
 
-Shows the cameras and screen shares of everyone in your Discord voice call as a
-transparent, click-through, always-on-top overlay on Linux, including on top of
-fullscreen games.
+See the cameras and screen shares of everyone in your Discord voice call as
+small tiles on top of whatever you are doing, including fullscreen games. The
+tiles let every click through, so they never get in the way.
 
-Status: early. The overlay window, the tile UI and the whole transport from
-Discord to the screen are implemented and tested with generated video, and the
-overlay has been used in a real call with the Flatpak Discord client (stable
-1.0.170) on KDE Plasma 6.8, including above a fullscreen application. Other
-desktops and the native Discord package are untested.
+<p align="center">
+  <img src="docs/images/overlay.png" alt="Six video and avatar tiles of a call" width="420">
+</p>
 
-## How it works
+- Live video of every participant, and a tile for each screen share you watch
+- A coloured border around whoever is speaking; mute and deafen indicators
+- Avatar tiles for people without a camera
+- Move and resize the tiles with the mouse, started by a keyboard shortcut
+- A settings window for everything: position, size, look, frame rate, shortcuts
+- Works on KDE Plasma, Sway, Hyprland and other Wayland desktops, and on X11
 
-Discord has no API that exposes other participants' video, so the overlay asks
-the running Discord desktop client for it:
+This is an unofficial tool. It is not affiliated with or endorsed by Discord
+Inc.
 
-1. Discord is started with a Chromium DevTools port (the one-time setup
-   arranges that).
-2. The overlay attaches to that port and evaluates a script (`agent.js`) in
-   Discord's main window.
-3. The script reads the call from Discord's own data stores, takes each
-   participant's video stream, scales it down to tile size in a worker thread
-   and sends JPEG frames to the overlay over a WebSocket on `127.0.0.1`.
-4. The overlay decodes the frames and draws the tiles in a window on the
-   compositor's overlay layer with an empty input region.
+## Before you install
 
-Nothing is written into Discord's installation, and the script removes itself
-when the overlay exits.
+Discord offers no way for other programs to get the video of a call. Discord
+Overlay therefore reads it out of the Discord desktop app running on your
+computer. Two consequences you should know:
 
-## Things you should know before using it
-
-- **Discord's terms of service** forbid modifying the client. Running a script
-  inside it falls under that, like every client mod does. Use it at your own
+- **It modifies the Discord client**, by running a script inside it. Discord's
+  terms of service do not allow client modifications; you use it at your own
   risk.
-- **The DevTools port** is reachable by every program running under your user
-  account while Discord runs, and gives full control over your Discord session.
-  It listens on `127.0.0.1` only and uses a random port per start, which keeps
-  web pages and other machines out but not local programs. *Remove setup* on
-  the settings window's Discord page turns it off again.
-- While the overlay shows video, it keeps Discord receiving video even when the
-  Discord window is hidden (Discord would otherwise stop after 30 seconds).
-  This can be turned off on the *Video* settings page.
-- Screen shares appear only for streams you are watching in Discord.
+- **Discord has to be started with a local debugging port.** While Discord
+  runs, any program and any user on your computer could use that port to
+  control your Discord. Programs on other computers and web pages cannot.
 
-## Requirements
+[SECURITY.md](SECURITY.md) explains both in detail. The setup is one click in
+the settings window and can be undone the same way.
 
-Arch Linux packages:
+You need the Discord desktop app (from Flathub or your distribution; the web
+version in a browser does not work), and a desktop from the
+[table below](#supported-desktops).
 
-    pacman -S --needed qt6-base qt6-declarative qt6-multimedia qt6-websockets \
-        qt6-wayland layer-shell-qt kglobalaccel qqc2-desktop-style wayland \
-        cmake ninja gcc
+## Install
 
-`layer-shell-qt` and `kglobalaccel` are optional at build time: without the
-first only the X11 and plain window backends are built, without the second
-there are no built-in global shortcuts. `qqc2-desktop-style` only makes the
-settings window look native on Plasma.
+### Flatpak (any distribution)
 
-## Build
+Download `linux-discord-overlay.flatpak` from the
+[latest release](https://github.com/maxboeer/linux-discord-overlay/releases/latest)
+and install it:
 
-    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-    cmake --build build
+    flatpak install --user linux-discord-overlay.flatpak
 
-## Use
+It appears in your application menu as *Discord Overlay*. This is the way to go
+on distributions whose own Qt is older than 6.8, such as Ubuntu 24.04.
 
-    build/discord-overlay
+### Arch Linux, Manjaro, EndeavourOS
 
-A tray icon appears; the tiles appear when you are in a voice call. Everything
-else is done from the tray menu:
+Build the package with the provided PKGBUILD (an AUR package is planned):
 
-- **Settings…** opens the settings window. All settings apply immediately and
-  are saved automatically. The first visit should be to the *Discord* page:
-  *Set up Discord* makes Discord start with the port the overlay connects to
-  (then quit and restart Discord once).
-- **Move and resize…** lets you drag the tiles anywhere on the screen, resize
-  them with the round handle and choose how many sit in a row. Finish with
-  *Done* or Esc.
+    git clone https://github.com/maxboeer/linux-discord-overlay.git
+    cd linux-discord-overlay/packaging/arch
+    cp PKGBUILD-git PKGBUILD
+    makepkg -si
+
+### Debian, Ubuntu
+
+Download the `.deb` for your release from the
+[latest release](https://github.com/maxboeer/linux-discord-overlay/releases/latest)
+and install it:
+
+    sudo apt install ./linux-discord-overlay_*.deb
+
+### Fedora, openSUSE
+
+Download the `.rpm` for your release from the
+[latest release](https://github.com/maxboeer/linux-discord-overlay/releases/latest)
+and install it:
+
+    sudo dnf install ./linux-discord-overlay-*.rpm       # Fedora
+    sudo zypper install ./linux-discord-overlay-*.rpm    # openSUSE
+
+### Any other distribution: build from source
+
+The install script installs the build dependencies with your package manager,
+builds, and installs into `/usr/local`:
+
+    git clone https://github.com/maxboeer/linux-discord-overlay.git
+    cd linux-discord-overlay
+    ./install.sh
+
+`./install.sh --user` installs into `~/.local` instead, `./install.sh
+--uninstall` removes it again, and `./install.sh --help` lists the options. It
+needs Qt 6.8 or newer; on older distributions use the Flatpak.
+
+## First start
+
+1. Start **Discord Overlay** from your application menu. An icon appears in the
+   system tray.
+2. Right-click the tray icon and choose **Settings…**. On the **Discord** page,
+   click **Set up Discord**.
+3. Quit Discord completely (also from its tray icon) and start it again.
+4. Join a voice call. The tiles appear in the top-right corner of your screen.
+
+That is all; from now on the overlay connects by itself whenever both programs
+run. To have it start with your session, switch on *Start with the session* on
+the *Shortcuts & start-up* page.
+
+## Using it
+
+Everything is reachable from the tray icon's menu:
+
+- **Move and resize…** dims the screen and lets you drag the tiles anywhere,
+  resize them with the round handle, and choose how many sit in a row. Finish
+  with *Done* or Esc. You can do this outside a call too; stand-in tiles are
+  shown.
+- **Settings…** opens the settings window. Changes apply immediately and are
+  saved automatically.
 - **Show overlay** hides and shows the tiles.
 
-### Shortcuts
+<p align="center">
+  <img src="docs/images/settings.png" alt="The settings window" width="640">
+</p>
 
-On KDE Plasma two global shortcuts are registered, changeable on the settings
-window's *Shortcuts & start-up* page or in System Settings:
+### Keyboard shortcuts
+
+On KDE Plasma two global shortcuts work everywhere, also inside a game. Change
+them on the *Shortcuts & start-up* page or in System Settings.
 
 | Default | Action |
 |---|---|
 | Meta+Alt+O | Start or finish moving and resizing |
 | Meta+Alt+H | Show or hide the overlay |
 
-On other desktops, bind these commands in the desktop's own shortcut settings;
-they talk to the running overlay:
+On other desktops, bind these commands to keys in your desktop's own keyboard
+settings. They talk to the running overlay:
 
     discord-overlay --toggle-edit
     discord-overlay --toggle
-    discord-overlay --settings
 
-### Command line
+(With the Flatpak, write `flatpak run io.github.maxboeer.linux_discord_overlay`
+instead of `discord-overlay`.)
 
-The command line is only needed for development and troubleshooting (`--help`
-lists everything):
+### Good to know
 
-| Option | Meaning |
-|---|---|
-| `--self-test` | Show a generated test video that travels the whole path through Discord |
-| `--verbose` | Log capture statistics |
-| `--source mock` | A fake call, for trying the overlay without Discord |
-| `--backend window` | Ordinary window instead of an overlay |
-| `--config FILE` | Use another settings file |
-| `--instance NAME` | Run a second, separate overlay next to the normal one |
-| `--setup`, `--remove-setup` | The Discord setup without the settings window |
+- Screen shares appear only for streams you are watching in Discord.
+- Video quality, frame rate and sharpness are on the *Video* page. Higher
+  values use more CPU time inside Discord.
+- Discord normally stops receiving video 30 seconds after its window is
+  hidden, for example behind a fullscreen game. The overlay keeps it going
+  while it is showing video; this can be switched off on the *Video* page.
 
-Settings are stored in `~/.config/discord-overlay/discord-overlay.conf`.
+## Supported desktops
 
-When started from a terminal, messages go to the terminal. Otherwise Qt sends
-them to the journal (`journalctl --user -f`), unless `QT_FORCE_STDERR_LOGGING=1`
-is set.
-
-## Desktop support
-
-| Session | Backend | State |
+| Desktop | Works | Notes |
 |---|---|---|
-| KDE Plasma 6 (Wayland), Sway, Hyprland, niri, COSMIC, Wayfire, labwc, river | `layer-shell` | tested on Plasma 6.8: above fullscreen windows, click-through |
-| X11 sessions; GNOME on Wayland (through XWayland) | `x11` | tested under XWayland on Plasma 6.8 only |
-| anything else | `window` | ordinary window |
+| KDE Plasma 6 (Wayland) | yes | Tested. Global shortcuts built in. |
+| Sway, Hyprland, niri, COSMIC, Wayfire, labwc, river | expected | Same technique as on Plasma (layer-shell), but untested. Bind the commands above for shortcuts. |
+| GNOME (Wayland) | limited | GNOME has no layer-shell; the overlay runs through XWayland. Untested; it may not stay above every fullscreen application. |
+| X11 sessions | expected | Needs a compositing manager for transparency. Tested only under XWayland. |
 
-## Code layout
+Tested with the Discord Flatpak (stable). Discord from a distribution package
+is supported by the same code but has not been tested.
 
-    src/core/       value types describing a call (CallState)
-    src/settings/   Settings and its groups (SettingsGroup base class)
-    src/discord/    DiscordSource (abstract) and its implementations:
-                      MockDiscordSource, injected/InjectedDiscordSource
-    src/discord/injected/
-                    agent.js, DevTools client, agent WebSocket server,
-                    DiscordInstallation (abstract; Flatpak, native)
-    src/video/      FrameDecoder (abstract; image codecs), decode pipeline, router
-    src/overlay/    OverlayWindow (abstract) and one subclass per windowing
-                    technique, chosen by OverlayWindowFactory
-    src/shortcuts/  GlobalShortcuts (abstract) and KdeGlobalShortcuts
-    src/ui/         tile model, overlay scene (qml/), settings window
-                    (qml/settings/)
-    src/app/        composition root, the Overlay and App objects the user
-                    interface talks to, remote control, autostart, setup
-    tests/auto/     automated tests (-DBUILD_TESTING=ON, then ctest)
-    tests/manual/   window backend test programs (-DDOV_BUILD_MANUAL_TESTS=ON)
+If you try it on one of the untested combinations, a short report in the
+[issues](https://github.com/maxboeer/linux-discord-overlay/issues) is very
+welcome, whether it works or not.
 
-Supporting another desktop means adding an `OverlayWindow` subclass (and, for
-shortcuts, a `GlobalShortcuts` subclass) and a line in the respective factory;
-another way to reach Discord is another `DiscordSource` subclass; a new setting
-is one property in a settings group plus a row on a settings page.
+## Troubleshooting
+
+**The settings window says "Not connected" or the overlay shows a setup
+message.** Discord has to be restarted once after *Set up Discord*; closing its
+window is not enough, quit it from its tray icon. With the Flatpak overlay and
+a Discord installed from a distribution package, the setup cannot write
+Discord's flags file from inside the sandbox: add the line
+`--remote-debugging-port=0` to `~/.config/discord-flags.conf` yourself.
+
+**Tiles show avatars but no video.** Check that the person's video shows in
+Discord itself. Then start the overlay from a terminal with `discord-overlay
+--verbose` and look for lines containing `could not capture` or `no frames`.
+
+**Nothing works after a Discord update.** The overlay depends on internals of
+the Discord app, which can change. Please open an issue with the output of
+`discord-overlay --verbose`; `discord-overlay --self-test` (a generated test
+video sent through Discord) helps to tell where it breaks.
+
+**The tiles hide something I need to click.** They let clicks through, but they
+still cover what is under them. Move them (Meta+Alt+O), make them smaller or
+more transparent, or hide them (Meta+Alt+H).
+
+**Where are the logs?** Started from a terminal, messages appear there.
+Started from the menu, they go to the journal: `journalctl --user -f`.
+
+## Uninstall
+
+First remove the Discord setup on the *Discord* page of the settings window
+(*Remove setup*) and restart Discord. Then remove the program the way you
+installed it: `flatpak uninstall io.github.maxboeer.linux_discord_overlay`,
+your package manager, or `./install.sh --uninstall`. Your settings are in
+`~/.config/discord-overlay` (Flatpak:
+`~/.var/app/io.github.maxboeer.linux_discord_overlay`).
+
+## Contributing and documentation
+
+Bug reports and pull requests are welcome; see
+[CONTRIBUTING.md](CONTRIBUTING.md). For developers:
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it works and how the code
+  is organised
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): building, testing, debugging,
+  conventions
+- [docs/PACKAGING.md](docs/PACKAGING.md): packages and releases
+- [SECURITY.md](SECURITY.md): security considerations and how to report a
+  vulnerability
+
+## Licence
+
+Discord Overlay is free software, licensed under the
+[GNU General Public License, version 3 or later](LICENSE).
+
+Discord is a trademark of Discord Inc. This project is not affiliated with,
+endorsed by or supported by Discord Inc.
