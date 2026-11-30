@@ -157,7 +157,7 @@ install(TARGETS discord-overlay RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/${DOV_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/${DOV_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 install(FILES data/icons/${DOV_APP_ID}.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/discord-overlay)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/linux-discord-overlay)
 
 option(DOV_BUILD_MANUAL_TESTS "Build the manual test programs under tests/manual" OFF)
 if(DOV_BUILD_MANUAL_TESTS)
