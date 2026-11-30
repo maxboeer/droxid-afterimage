@@ -22,7 +22,7 @@ Item {
     readonly property bool showVideo: videoLoader.item !== null && videoLoader.item.live
     property real appear: 0
 
-    // Grid and Column size themselves from implicit sizes, not width/height.
+    // Main.qml places the tiles itself; their size comes from these implicit values.
     implicitWidth: Settings.layout.tileWidth
     implicitHeight: Math.round(implicitWidth * 9 / 16)
     opacity: Settings.appearance.opacity * appear
@@ -83,6 +83,8 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width - 16
                 text: tile.isScreen ? qsTr("%1 · screen").arg(tile.displayName) : tile.displayName
+                // Names come from other people; never interpret them as markup.
+                textFormat: Text.PlainText
                 color: "white"
                 font.pixelSize: Settings.appearance.nameSize
                 elide: Text.ElideRight

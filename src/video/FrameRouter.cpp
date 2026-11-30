@@ -2,6 +2,8 @@
 
 #include "ui/VideoFeed.h"
 
+#include <QPointer>
+
 namespace dov {
 
 namespace {
@@ -38,17 +40,28 @@ void FrameRouter::unsubscribe(const QString &streamKey, VideoFeed *feed)
     m_feeds.remove(streamKey, feed);
 }
 
-void FrameRouter::retainOnly(const QList<QString> &liveKeys)
+void FrameRouter::setLiveStreams(const QList<QString> &streamKeys)
 {
-    m_lastFrames.removeIf([&liveKeys](const auto &entry) { return !liveKeys.contains(entry.key()); });
+    m_liveStreams = QSet<QString>(streamKeys.cbegin(), streamKeys.cend());
+    m_lastFrames.removeIf([this](const auto &entry) { return !m_liveStreams.contains(entry.key()); });
 }
 
 void FrameRouter::deliver(const QString &streamKey, const QVideoFrame &frame)
 {
+    if (!m_liveStreams.contains(streamKey))
+        return;
     m_lastFrames.insert(streamKey, frame);
-    const auto [begin, end] = m_feeds.equal_range(streamKey);
+
+    // present() emits signals; a handler may subscribe, unsubscribe or
+    // destroy feeds. Work on a snapshot that notices destroyed feeds.
+    QList<QPointer<VideoFeed>> feeds;
+    const auto [begin, end] = std::as_const(m_feeds).equal_range(streamKey);
     for (auto it = begin; it != end; ++it)
-        it.value()->present(frame);
+        feeds.append(it.value());
+    for (const QPointer<VideoFeed> &feed : std::as_const(feeds)) {
+        if (feed && feed->streamKey() == streamKey)
+            feed->present(frame);
+    }
 }
 
 } // namespace dov

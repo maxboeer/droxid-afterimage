@@ -31,6 +31,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: avatar.initials
+            textFormat: Text.PlainText
             color: "white"
             font.pixelSize: avatar.height * 0.4
             font.bold: true

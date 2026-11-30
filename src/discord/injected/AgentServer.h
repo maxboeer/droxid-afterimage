@@ -15,25 +15,30 @@ namespace dov {
 ///
 /// Protocol, version 1. The agent connects to
 /// ws://127.0.0.1:<port>/agent?token=<token>; both values are handed to it at
-/// injection time and the token is checked before anything is accepted, so
-/// other local programs and web pages can not feed the overlay.
+/// injection time. The path, the token and the Origin (a Discord domain) are
+/// checked before anything is accepted: the token keeps other local programs
+/// out, the origin check keeps web pages out.
 ///
 /// Text messages are JSON objects with a type field "t":
 ///   agent -> overlay
-///     hello  { protocol, codec, href, releaseChannel }   first message
+///     hello  { protocol, codec, href, releaseChannel }   first message; only
+///            "protocol" is evaluated, the rest is informational
 ///     phase  { phase: "loading" | "logged-out" | "ready" }
 ///     state  { call: { inCall, channelId, channelName, participants: [
 ///                { id, name, avatar, self, speaking, muted, deafened,
 ///                  streams: [{ key, kind: "camera" | "screen" }] } ] } }
+///            outside a call: { call: { inCall: false } }
 ///     log    { level, msg }
-///     stats  { streams: { <key>: { received, sent, errors, width, height } } }
+///     stats  { streams: { <key>: { received, sent, errors, width, height,
+///            lastError } } }                 only while "verbose" is on
 ///   overlay -> agent
 ///     configure { options: { maxWidth, maxHeight, fps, quality, includeSelf,
 ///                 includeScreens, keepVideoWhileHidden, verbose, selfTest } }
 ///
 /// Binary messages are video frames, little endian:
 ///   "DOVF", u8 version (1), u8 codec (FrameCodec), u16 key length,
-///   f64 capture time in ms, stream key (UTF-8), encoded picture.
+///   f64 capture time in ms, stream key (UTF-8, at most 256 bytes), encoded
+///   picture. Messages larger than 4 MiB are refused.
 ///
 /// The agent stops and cleans up after itself when the connection closes.
 class AgentServer : public QObject
@@ -52,6 +57,8 @@ public:
 
     bool hasAgent() const { return !m_agent.isNull(); }
     void sendToAgent(const QJsonObject &message);
+    /// Closes the agent's socket and emits agentDisconnected(), if there is
+    /// an agent. A newly connecting agent replaces the current one this way.
     void disconnectAgent();
 
 Q_SIGNALS:

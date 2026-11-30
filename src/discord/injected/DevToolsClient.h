@@ -12,7 +12,8 @@ class QNetworkAccessManager;
 
 namespace dov {
 
-/// A page that a Chromium DevTools endpoint offers for debugging.
+/// A debuggable target (page, iframe, worker, ...) of a Chromium DevTools
+/// endpoint.
 struct DevToolsTarget {
     QString type; ///< "page", "iframe", "worker", ...
     QString title;
@@ -29,6 +30,8 @@ public:
     /// result is the "result" object on success; on failure ok is false and
     /// result holds the protocol's "error" object.
     using Reply = std::function<void(bool ok, const QJsonObject &result)>;
+    /// ok is false if the endpoint did not answer properly; browser is empty
+    /// then, unless only the target list failed.
     using TargetsReply = std::function<void(bool ok, const QString &browser, const QList<DevToolsTarget> &targets)>;
 
     explicit DevToolsClient(QNetworkAccessManager *network, QObject *parent = nullptr);

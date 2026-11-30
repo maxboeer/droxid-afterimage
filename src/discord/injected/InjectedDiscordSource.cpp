@@ -20,16 +20,61 @@ namespace {
 constexpr int protocolVersion = 1;
 constexpr auto reinjectAfter = 10s;
 
+// Limits on what the agent can make the overlay hold or draw. Discord itself
+// allows 99 people in a voice channel and 25 with video.
+constexpr qsizetype maxParticipants = 128;
+constexpr qsizetype maxStreamsPerParticipant = 4;
+constexpr qsizetype maxNameLength = 128;
+constexpr qsizetype maxKeyLength = 256;
+constexpr qsizetype maxLogLength = 2000;
+
+bool isDiscordHost(const QString &host)
+{
+    static const QLatin1StringView domains[] = {"discord.com"_L1, "discordapp.com"_L1, "discordapp.net"_L1};
+    return std::any_of(std::begin(domains), std::end(domains), [&host](QLatin1StringView domain) {
+        return host == domain || host.endsWith(u'.' + domain);
+    });
+}
+
 /// The client's main window, as opposed to pop-outs, activities and workers.
 bool isDiscordMainPage(const DevToolsTarget &target)
 {
-    if (target.type != "page"_L1 || !target.webSocketDebuggerUrl.isValid())
+    if (target.type != "page"_L1)
         return false;
     const QString host = target.url.host();
     if (host != "discord.com"_L1 && !host.endsWith(".discord.com"_L1))
         return false;
     const QString path = target.url.path();
     return !path.startsWith("/popout"_L1) && !path.startsWith("/overlay"_L1);
+}
+
+/// The debugger address must be the endpoint we asked: the script sent to it
+/// contains the agent token, so it must never go anywhere a reply tells us to.
+bool isDebuggerOnPort(const QUrl &url, quint16 port)
+{
+    return url.isValid() && url.scheme() == "ws"_L1 && url.port() == port
+        && (url.host() == "127.0.0.1"_L1 || url.host() == "localhost"_L1);
+}
+
+/// Avatars are only ever loaded from Discord's own servers over HTTPS;
+/// anything else (other hosts, file:, data:, ...) is dropped.
+QUrl trustedAvatarUrl(const QString &text)
+{
+    const QUrl url(text, QUrl::StrictMode);
+    if (url.isValid() && url.scheme() == "https"_L1 && isDiscordHost(url.host()))
+        return url;
+    return {};
+}
+
+/// Text from the page for our log: one line, printable, bounded.
+QString sanitized(QString text)
+{
+    text.truncate(maxLogLength);
+    for (QChar &c : text) {
+        if (!c.isPrint())
+            c = u' ';
+    }
+    return text;
 }
 
 } // namespace
@@ -150,7 +195,9 @@ void InjectedDiscordSource::onTargetsListed(quint16 port, bool ok, const QString
     // The port may be stale and reused by another program; only ever talk to
     // something that identifies itself as Discord.
     if (ok && browser.contains("discord"_L1, Qt::CaseInsensitive)) {
-        const auto page = std::find_if(targets.cbegin(), targets.cend(), isDiscordMainPage);
+        const auto page = std::find_if(targets.cbegin(), targets.cend(), [port](const DevToolsTarget &target) {
+            return isDiscordMainPage(target) && isDebuggerOnPort(target.webSocketDebuggerUrl, port);
+        });
         if (page != targets.cend()) {
             m_probing = false;
             qCInfo(lcInjected) << "found Discord on DevTools port" << port;
@@ -228,7 +275,7 @@ void InjectedDiscordSource::onDevToolsEvent(const QString &method, const QJsonOb
     QStringList parts;
     for (qsizetype i = 1; i < arguments.size(); ++i)
         parts << arguments.at(i).toObject().value("value"_L1).toVariant().toString();
-    qCInfo(lcInjected).noquote() << "agent console:" << parts.join(u' ');
+    qCInfo(lcInjected).noquote() << "agent console:" << sanitized(parts.join(u' '));
 }
 
 void InjectedDiscordSource::inject()
@@ -302,15 +349,16 @@ void InjectedDiscordSource::onAgentMessage(const QJsonObject &message)
         publishCall(message.value("call"_L1).toObject());
     } else if (type == "log"_L1) {
         const QString level = message.value("level"_L1).toString();
-        const QString text = message.value("msg"_L1).toString();
+        const QString text = sanitized(message.value("msg"_L1).toString());
         if (level == "error"_L1 || level == "warn"_L1)
             qCWarning(lcInjected).noquote() << "agent:" << text;
         else
             qCInfo(lcInjected).noquote() << "agent:" << text;
     } else if (type == "stats"_L1) {
         qCInfo(lcInjected).noquote() << "agent stats:"
-                                     << QString::fromUtf8(QJsonDocument(message.value("streams"_L1).toObject())
-                                                              .toJson(QJsonDocument::Compact));
+                                     << sanitized(QString::fromUtf8(
+                                            QJsonDocument(message.value("streams"_L1).toObject())
+                                                .toJson(QJsonDocument::Compact)));
     }
 }
 
@@ -337,17 +385,19 @@ void InjectedDiscordSource::publishCall(const QJsonObject &call)
 {
     CallState state;
     state.inCall = call.value("inCall"_L1).toBool();
-    state.channelId = call.value("channelId"_L1).toString();
-    state.channelName = call.value("channelName"_L1).toString();
+    state.channelId = call.value("channelId"_L1).toString().left(maxKeyLength);
+    state.channelName = call.value("channelName"_L1).toString().left(maxNameLength);
 
     QList<QString> streamKeys;
     const QJsonArray participants = call.value("participants"_L1).toArray();
     for (const QJsonValue &value : participants) {
+        if (state.participants.size() >= maxParticipants)
+            break;
         const QJsonObject object = value.toObject();
         Participant participant;
-        participant.id = object.value("id"_L1).toString();
-        participant.displayName = object.value("name"_L1).toString();
-        participant.avatarUrl = QUrl(object.value("avatar"_L1).toString());
+        participant.id = object.value("id"_L1).toString().left(maxKeyLength);
+        participant.displayName = object.value("name"_L1).toString().left(maxNameLength);
+        participant.avatarUrl = trustedAvatarUrl(object.value("avatar"_L1).toString());
         participant.isSelf = object.value("self"_L1).toBool();
         participant.speaking = object.value("speaking"_L1).toBool();
         participant.muted = object.value("muted"_L1).toBool();
@@ -360,7 +410,8 @@ void InjectedDiscordSource::publishCall(const QJsonObject &call)
             stream.key = streamObject.value("key"_L1).toString();
             stream.kind = streamObject.value("kind"_L1).toString() == "screen"_L1 ? StreamKind::Screen
                                                                                    : StreamKind::Camera;
-            if (stream.key.isEmpty())
+            if (stream.key.isEmpty() || stream.key.size() > maxKeyLength
+                || participant.streams.size() >= maxStreamsPerParticipant)
                 continue;
             streamKeys.append(stream.key);
             participant.streams.append(stream);
@@ -370,7 +421,7 @@ void InjectedDiscordSource::publishCall(const QJsonObject &call)
     }
 
     m_inCall = state.inCall;
-    m_decoder.retainOnly(streamKeys);
+    m_decoder.setLiveStreams(streamKeys);
     Q_EMIT callStateChanged(state);
 }
 
@@ -379,7 +430,7 @@ void InjectedDiscordSource::clearCall()
     if (!m_inCall)
         return;
     m_inCall = false;
-    m_decoder.retainOnly({});
+    m_decoder.setLiveStreams({});
     Q_EMIT callStateChanged(CallState{});
 }
 

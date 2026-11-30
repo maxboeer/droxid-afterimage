@@ -34,6 +34,7 @@ private Q_SLOTS:
     void decodesJpegFrames()
     {
         FrameDecodePipeline pipeline;
+        pipeline.setLiveStreams({u"a"_s, u"b"_s});
         QSignalSpy decoded(&pipeline, &FrameDecodePipeline::frameDecoded);
 
         pipeline.submit(jpegFrame(u"a"_s, 64, 48));
@@ -47,6 +48,7 @@ private Q_SLOTS:
     void dropsUndecodableFramesAndKeepsGoing()
     {
         FrameDecodePipeline pipeline;
+        pipeline.setLiveStreams({u"a"_s, u"b"_s});
         QSignalSpy decoded(&pipeline, &FrameDecodePipeline::frameDecoded);
 
         EncodedFrame broken = jpegFrame(u"a"_s, 8, 8);
@@ -63,6 +65,7 @@ private Q_SLOTS:
     void underLoadTheNewestFrameOfEachStreamWins()
     {
         FrameDecodePipeline pipeline;
+        pipeline.setLiveStreams({u"a"_s, u"b"_s});
         QSignalSpy decoded(&pipeline, &FrameDecodePipeline::frameDecoded);
 
         // Far more frames than can be decoded before the next one arrives;
@@ -91,18 +94,72 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT((drain(), lastA.width() == 100 + count && lastB.width() == 500 + count), 5000);
     }
 
-    void retainOnlyForgetsOtherStreams()
+    void onlyLiveStreamsAreDecoded()
     {
         FrameDecodePipeline pipeline;
         QSignalSpy decoded(&pipeline, &FrameDecodePipeline::frameDecoded);
-        pipeline.submit(jpegFrame(u"a"_s, 16, 16));
-        QVERIFY(decoded.wait());
 
-        pipeline.retainOnly({});
-        // A stream may come back under the same key; it simply starts afresh.
+        // Nothing announced yet: an unknown key must not even create state.
+        pipeline.submit(jpegFrame(u"a"_s, 16, 16));
+        QTest::qWait(150);
+        QCOMPARE(decoded.count(), 0);
+
+        pipeline.setLiveStreams({u"a"_s});
+        pipeline.submit(jpegFrame(u"a"_s, 16, 16));
+        pipeline.submit(jpegFrame(u"other"_s, 16, 16));
+        QVERIFY(decoded.wait());
+        QTest::qWait(100);
+        QCOMPARE(decoded.count(), 1);
+        QCOMPARE(decoded.first().at(0).toString(), u"a"_s);
+
+        // A stream that ended delivers nothing anymore, and may come back
+        // under the same key later.
+        pipeline.setLiveStreams({});
+        pipeline.submit(jpegFrame(u"a"_s, 16, 16));
+        QTest::qWait(150);
+        QCOMPARE(decoded.count(), 1);
+        pipeline.setLiveStreams({u"a"_s});
         pipeline.submit(jpegFrame(u"a"_s, 24, 24));
         QVERIFY(decoded.wait());
         QCOMPARE(decoded.last().at(1).value<QVideoFrame>().size(), QSize(24, 24));
+    }
+
+    void onlyTheDeclaredCodecDecodesAFrame()
+    {
+        FrameDecodePipeline pipeline;
+        pipeline.setLiveStreams({u"a"_s});
+        QSignalSpy decoded(&pipeline, &FrameDecodePipeline::frameDecoded);
+
+        // A PNG labelled as JPEG must not be handed to the PNG decoder (or
+        // any other installed image plugin) by content sniffing.
+        QImage image(32, 32, QImage::Format_RGB32);
+        image.fill(Qt::blue);
+        QBuffer buffer;
+        buffer.open(QIODevice::WriteOnly);
+        QVERIFY(image.save(&buffer, "PNG"));
+        EncodedFrame disguised;
+        disguised.streamKey = u"a"_s;
+        disguised.codec = FrameCodec::Jpeg;
+        disguised.payload = buffer.data();
+        pipeline.submit(disguised);
+        QTest::qWait(200);
+        QCOMPARE(decoded.count(), 0);
+    }
+
+    void refusesAbsurdlyLargePictures()
+    {
+        FrameDecodePipeline pipeline;
+        pipeline.setLiveStreams({u"a"_s});
+        QSignalSpy decoded(&pipeline, &FrameDecodePipeline::frameDecoded);
+
+        // A flat-coloured JPEG of 5000x5000 is tiny as a file but would
+        // decode to 100 MB.
+        pipeline.submit(jpegFrame(u"a"_s, 5000, 5000));
+        QTest::qWait(600);
+        QCOMPARE(decoded.count(), 0);
+
+        pipeline.submit(jpegFrame(u"a"_s, 64, 64));
+        QVERIFY(decoded.wait());
     }
 };
 

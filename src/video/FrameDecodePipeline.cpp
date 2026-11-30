@@ -3,6 +3,7 @@
 #include "video/FrameDecoder.h"
 
 #include <QMetaObject>
+#include <QMutex>
 
 #include <algorithm>
 #include <optional>
@@ -11,8 +12,11 @@ namespace dov {
 
 struct FrameDecodePipeline::Stream {
     QMutex mutex;
-    std::optional<EncodedFrame> waiting; // guarded by mutex
-    bool running = false; // guarded by mutex
+    // Guarded by mutex:
+    std::optional<EncodedFrame> waiting; ///< Newest frame not yet decoded.
+    bool running = false; ///< A pool task is working on this stream.
+    QVideoFrame decoded; ///< Newest frame not yet handed to the GUI thread.
+    bool deliveryQueued = false; ///< A deliver() call is on its way.
 
     // Only touched by the one task that is running for this stream.
     std::unique_ptr<FrameDecoder> decoder;
@@ -31,11 +35,21 @@ FrameDecodePipeline::~FrameDecodePipeline()
     m_pool.waitForDone();
 }
 
+void FrameDecodePipeline::setLiveStreams(const QList<QString> &streamKeys)
+{
+    m_streams.removeIf([&streamKeys](const auto &entry) { return !streamKeys.contains(entry.key()); });
+    for (const QString &key : streamKeys) {
+        std::shared_ptr<Stream> &stream = m_streams[key];
+        if (!stream)
+            stream = std::make_shared<Stream>();
+    }
+}
+
 void FrameDecodePipeline::submit(const EncodedFrame &frame)
 {
-    std::shared_ptr<Stream> &stream = m_streams[frame.streamKey];
+    const std::shared_ptr<Stream> stream = m_streams.value(frame.streamKey);
     if (!stream)
-        stream = std::make_shared<Stream>();
+        return;
 
     QMutexLocker locker(&stream->mutex);
     stream->waiting = frame;
@@ -45,11 +59,6 @@ void FrameDecodePipeline::submit(const EncodedFrame &frame)
     locker.unlock();
 
     m_pool.start([this, stream] { run(stream); });
-}
-
-void FrameDecodePipeline::retainOnly(const QList<QString> &liveKeys)
-{
-    m_streams.removeIf([&liveKeys](const auto &entry) { return !liveKeys.contains(entry.key()); });
 }
 
 void FrameDecodePipeline::run(const std::shared_ptr<Stream> &stream)
@@ -76,10 +85,32 @@ void FrameDecodePipeline::run(const std::shared_ptr<Stream> &stream)
         QVideoFrame decoded = stream->decoder->decode(encoded);
         if (!decoded.isValid())
             continue;
+
+        // At most one delivery per stream is ever queued; if the GUI thread
+        // is busy, newer frames replace the one it has not fetched yet.
+        QMutexLocker locker(&stream->mutex);
+        stream->decoded = std::move(decoded);
+        if (stream->deliveryQueued)
+            continue;
+        stream->deliveryQueued = true;
+        locker.unlock();
         QMetaObject::invokeMethod(
-            this, [this, key = encoded.streamKey, decoded] { Q_EMIT frameDecoded(key, decoded); },
-            Qt::QueuedConnection);
+            this, [this, key = encoded.streamKey, stream] { deliver(key, stream); }, Qt::QueuedConnection);
     }
+}
+
+void FrameDecodePipeline::deliver(const QString &streamKey, const std::shared_ptr<Stream> &stream)
+{
+    QVideoFrame frame;
+    {
+        QMutexLocker locker(&stream->mutex);
+        frame = std::move(stream->decoded);
+        stream->decoded = {};
+        stream->deliveryQueued = false;
+    }
+    // The stream may have ended (or been replaced) while the call was queued.
+    if (frame.isValid() && m_streams.value(streamKey) == stream)
+        Q_EMIT frameDecoded(streamKey, frame);
 }
 
 } // namespace dov

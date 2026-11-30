@@ -233,7 +233,7 @@ void Application::applyTiles()
 
     m_controller.tiles()->setShowParticipantsWithoutVideo(participants.showWithoutVideo());
     m_controller.tiles()->setCallState(shown);
-    m_frameRouter.retainOnly(m_controller.tiles()->streamKeys());
+    m_frameRouter.setLiveStreams(m_controller.tiles()->streamKeys());
 }
 
 bool Application::previewWanted() const

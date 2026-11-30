@@ -13,10 +13,38 @@ Q_LOGGING_CATEGORY(lcDevTools, "dov.devtools")
 
 namespace dov {
 
+namespace {
+
+// The target list of a Discord client is a few kilobytes.
+constexpr qint64 maxListSize = 1024 * 1024;
+// Replies to the commands we send are small; console events can be larger.
+constexpr quint64 maxMessageSize = 16 * 1024 * 1024;
+
+QNetworkRequest endpointRequest(const QString &url)
+{
+    QNetworkRequest request{QUrl(url)};
+    request.setTransferTimeout(2000);
+    // A DevTools endpoint has no reason to redirect; following one would let
+    // whatever answers on the port send us somewhere else.
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    return request;
+}
+
+bool succeeded(const QNetworkReply *reply)
+{
+    return reply->error() == QNetworkReply::NoError
+        && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200
+        && reply->bytesAvailable() <= maxListSize;
+}
+
+} // namespace
+
 DevToolsClient::DevToolsClient(QNetworkAccessManager *network, QObject *parent)
     : QObject(parent)
     , m_network(network)
 {
+    m_socket.setMaxAllowedIncomingMessageSize(maxMessageSize);
+    m_socket.setMaxAllowedIncomingFrameSize(maxMessageSize);
     connect(&m_socket, &QWebSocket::connected, this, &DevToolsClient::attached);
     connect(&m_socket, &QWebSocket::disconnected, this, [this] {
         m_pending.clear();
@@ -36,24 +64,20 @@ void DevToolsClient::listTargets(quint16 port, TargetsReply reply)
 
     // /json/version first: it tells us which application owns the port, so a
     // stale port file can never make us talk to some unrelated program.
-    QNetworkRequest versionRequest{QUrl(base + "/json/version"_L1)};
-    versionRequest.setTransferTimeout(2000);
-    QNetworkReply *versionReply = m_network->get(versionRequest);
+    QNetworkReply *versionReply = m_network->get(endpointRequest(base + "/json/version"_L1));
     connect(versionReply, &QNetworkReply::finished, this, [this, versionReply, base, reply] {
         versionReply->deleteLater();
-        if (versionReply->error() != QNetworkReply::NoError) {
+        if (!succeeded(versionReply)) {
             reply(false, {}, {});
             return;
         }
         const QString browser
             = QJsonDocument::fromJson(versionReply->readAll()).object().value("User-Agent"_L1).toString();
 
-        QNetworkRequest listRequest{QUrl(base + "/json/list"_L1)};
-        listRequest.setTransferTimeout(2000);
-        QNetworkReply *listReply = m_network->get(listRequest);
+        QNetworkReply *listReply = m_network->get(endpointRequest(base + "/json/list"_L1));
         connect(listReply, &QNetworkReply::finished, this, [listReply, browser, reply] {
             listReply->deleteLater();
-            if (listReply->error() != QNetworkReply::NoError) {
+            if (!succeeded(listReply)) {
                 reply(false, browser, {});
                 return;
             }

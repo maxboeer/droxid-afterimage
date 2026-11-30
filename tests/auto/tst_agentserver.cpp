@@ -114,6 +114,8 @@ private Q_SLOTS:
         agent.sendBinaryMessage(QByteArray("XXXX") + frameMessage("k", "p").mid(4)); // wrong magic
         agent.sendBinaryMessage(frameMessage("k", "p", 2)); // unknown version
         agent.sendBinaryMessage(frameMessage("k", "p", 1, 99)); // unknown codec
+        agent.sendBinaryMessage(frameMessage("", "p")); // no stream key
+        agent.sendBinaryMessage(frameMessage(QByteArray(300, 'k'), "p")); // key far too long
         QByteArray truncated = frameMessage("a-long-stream-key", "");
         truncated.chop(5); // key length points past the end
         agent.sendBinaryMessage(truncated);

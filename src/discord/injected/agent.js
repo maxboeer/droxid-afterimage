@@ -67,6 +67,10 @@
         searchedOptional: false,
     };
 
+    // The id under which the probe "chunk" below is announced. One fixed id
+    // leaves a single entry in webpack's table however often we look.
+    const PROBE_CHUNK = Symbol('discord-overlay');
+
     function webpackRequire() {
         const chunks = window.webpackChunkdiscord_app;
         if (!chunks || chunks.push === Array.prototype.push)
@@ -76,7 +80,7 @@
         // require. The application's is the one with by far the most modules.
         const requires = [];
         try {
-            chunks.push([[Symbol('discord-overlay')], {}, r => { requires.push(r); }]);
+            chunks.push([[PROBE_CHUNK], {}, r => { requires.push(r); }]);
             chunks.pop();
         } catch { /* fall through */ }
         let best = null;

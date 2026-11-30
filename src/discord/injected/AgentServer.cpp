@@ -1,10 +1,12 @@
 #include "discord/injected/AgentServer.h"
 
+#include <QDataStream>
 #include <QJsonDocument>
 #include <QLoggingCategory>
 #include <QRandomGenerator>
 #include <QUrlQuery>
-#include <QtEndian>
+
+#include <array>
 
 using namespace Qt::StringLiterals;
 
@@ -14,13 +16,33 @@ namespace dov {
 
 namespace {
 
-constexpr int frameHeaderSize = 16;
+constexpr qsizetype frameHeaderSize = 16;
+constexpr quint32 frameMagic = 0x46564f44; // "DOVF" read as a little-endian integer
+constexpr qsizetype maxStreamKeyLength = 256;
+// A tile-sized JPEG is a few dozen kilobytes; a call snapshot a few. Nothing
+// legitimate comes near this, and it bounds what a peer can make us buffer.
+constexpr quint64 maxMessageSize = 4 * 1024 * 1024;
 
+/// 256 random bits from the operating system, as hex.
 QString randomToken()
 {
-    quint32 words[8];
-    QRandomGenerator::system()->fillRange(words);
-    return QString::fromLatin1(QByteArray::fromRawData(reinterpret_cast<const char *>(words), sizeof(words)).toHex());
+    std::array<quint32, 8> words{};
+    QRandomGenerator::system()->fillRange(words.data(), qsizetype(words.size()));
+    QString token;
+    for (const quint32 word : words)
+        token += QString::number(word, 16).rightJustified(8, u'0');
+    return token;
+}
+
+/// Comparison whose duration does not depend on where the strings differ.
+bool equalInConstantTime(const QString &a, const QString &b)
+{
+    if (a.size() != b.size())
+        return false;
+    uint difference = 0;
+    for (qsizetype i = 0; i < a.size(); ++i)
+        difference |= uint(a.at(i).unicode() ^ b.at(i).unicode());
+    return difference == 0;
 }
 
 bool isDiscordOrigin(const QString &origin)
@@ -37,6 +59,8 @@ AgentServer::AgentServer(QObject *parent)
     , m_server(u"discord-overlay"_s, QWebSocketServer::NonSecureMode)
     , m_token(randomToken())
 {
+    // One agent at a time; nobody else has a reason to queue up.
+    m_server.setMaxPendingConnections(4);
     connect(&m_server, &QWebSocketServer::newConnection, this, &AgentServer::onNewConnection);
 }
 
@@ -80,7 +104,8 @@ void AgentServer::onNewConnection()
 {
     while (QWebSocket *socket = m_server.nextPendingConnection()) {
         const QUrl url = socket->requestUrl();
-        const bool authorised = url.path() == "/agent"_L1 && QUrlQuery(url).queryItemValue(u"token"_s) == m_token
+        const bool authorised = url.path() == "/agent"_L1
+            && equalInConstantTime(QUrlQuery(url).queryItemValue(u"token"_s), m_token)
             && isDiscordOrigin(socket->origin());
         if (!authorised) {
             qCWarning(lcAgent) << "rejected a connection from origin" << socket->origin();
@@ -93,6 +118,8 @@ void AgentServer::onNewConnection()
         disconnectAgent();
         m_agent = socket;
         socket->setParent(this);
+        socket->setMaxAllowedIncomingMessageSize(maxMessageSize);
+        socket->setMaxAllowedIncomingFrameSize(maxMessageSize);
 
         connect(socket, &QWebSocket::textMessageReceived, this, [this](const QString &text) {
             const QJsonDocument document = QJsonDocument::fromJson(text.toUtf8());
@@ -113,22 +140,29 @@ void AgentServer::onNewConnection()
 
 void AgentServer::onBinaryMessage(const QByteArray &message)
 {
-    if (message.size() < frameHeaderSize || !message.startsWith("DOVF"))
-        return;
-    const auto *data = reinterpret_cast<const uchar *>(message.constData());
-    const quint8 version = data[4];
-    const quint8 codec = data[5];
-    const quint16 keyLength = qFromLittleEndian<quint16>(data + 6);
-    if (version != 1 || message.size() < frameHeaderSize + keyLength)
+    QDataStream header(message);
+    header.setByteOrder(QDataStream::LittleEndian);
+    header.setFloatingPointPrecision(QDataStream::DoublePrecision);
+    quint32 magic = 0;
+    quint8 version = 0;
+    quint8 codec = 0;
+    quint16 keyLength = 0;
+    double timestampMs = 0;
+    header >> magic >> version >> codec >> keyLength >> timestampMs;
+
+    if (header.status() != QDataStream::Ok || magic != frameMagic || version != 1)
         return;
     if (codec != quint8(FrameCodec::Jpeg) && codec != quint8(FrameCodec::WebP))
         return;
+    if (keyLength == 0 || keyLength > maxStreamKeyLength || message.size() < frameHeaderSize + keyLength)
+        return;
 
+    const QByteArrayView body = QByteArrayView(message).sliced(frameHeaderSize);
     EncodedFrame frame;
     frame.codec = FrameCodec(codec);
-    frame.timestampMs = qFromLittleEndian<double>(data + 8);
-    frame.streamKey = QString::fromUtf8(message.constData() + frameHeaderSize, keyLength);
-    frame.payload = message.mid(frameHeaderSize + keyLength);
+    frame.timestampMs = timestampMs;
+    frame.streamKey = QString::fromUtf8(body.first(keyLength));
+    frame.payload = body.sliced(keyLength).toByteArray();
     Q_EMIT frameReceived(frame);
 }
 

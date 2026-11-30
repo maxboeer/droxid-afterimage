@@ -130,6 +130,7 @@ Item {
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, Math.max(root.tileWidth, root.gridWidth) - 24)
                 text: Overlay.statusText
+                textFormat: Text.PlainText
                 color: "white"
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
