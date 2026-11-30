@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "app/Application.h"
 
+#include "core/AppInfo.h"
 #include "discord/MockDiscordSource.h"
 #include "overlay/OverlayWindow.h"
 #include "overlay/OverlayWindowFactory.h"
@@ -88,7 +90,8 @@ Application::~Application()
 bool Application::start()
 {
     if (!m_remote.registerInstance()) {
-        m_errorText = tr("Discord Overlay is already running. Use its tray icon, or \"discord-overlay --settings\".");
+        m_errorText = tr("Discord Overlay is already running. Use its tray icon, or \"%1 --settings\".")
+                          .arg(appinfo::launchCommand());
         return false;
     }
     m_source = createSource();
@@ -244,7 +247,8 @@ bool Application::previewWanted() const
 void Application::setupTrayIcon()
 {
     if (!QSystemTrayIcon::isSystemTrayAvailable()) {
-        qCInfo(lcApp) << "no system tray available; quit with \"discord-overlay --quit\", SIGTERM or Ctrl+C";
+        qCInfo(lcApp).noquote() << "no system tray available; quit with" << appinfo::launchCommand()
+                                << "--quit, SIGTERM or Ctrl+C";
         return;
     }
 
@@ -267,13 +271,10 @@ void Application::setupTrayIcon()
     connect(m_trayMenu->addAction(QIcon::fromTheme(u"application-exit"_s), tr("Quit")), &QAction::triggered, qApp,
             &QCoreApplication::quit);
 
-    QIcon icon = QIcon::fromTheme(u"camera-web"_s);
-    if (icon.isNull())
-        icon = QIcon::fromTheme(u"video-display"_s);
-    m_trayIcon = new QSystemTrayIcon(icon, this);
+    m_trayIcon = std::make_unique<QSystemTrayIcon>(QGuiApplication::windowIcon());
     m_trayIcon->setContextMenu(m_trayMenu.get());
     m_trayIcon->setToolTip(tr("Discord Overlay"));
-    connect(m_trayIcon, &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason reason) {
+    connect(m_trayIcon.get(), &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason reason) {
         if (reason == QSystemTrayIcon::Trigger)
             m_showAction->toggle();
     });

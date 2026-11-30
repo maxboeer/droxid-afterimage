@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "app/SetupCommand.h"
 
+#include "core/AppInfo.h"
 #include "discord/injected/DiscordInstallation.h"
 
 #include <QTextStream>
@@ -37,7 +39,8 @@ int forEachInstallation(bool configure)
                "What this changes: Discord now opens a DevTools port on 127.0.0.1 while it\n"
                "runs. The overlay needs it to read the call's video, but any program and any\n"
                "user on this computer could use the same port to control Discord. Undo with\n"
-               "\"discord-overlay --remove-setup\".\n";
+               "\""
+            << appinfo::launchCommand() << " --remove-setup\".\n";
     }
     return exitCode;
 }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "discord/injected/DevToolsClient.h"
 
 #include <QJsonArray>
@@ -16,9 +17,9 @@ namespace dov {
 namespace {
 
 // The target list of a Discord client is a few kilobytes.
-constexpr qint64 maxListSize = 1024 * 1024;
+constexpr qint64 maxListSize = qint64(1024) * 1024;
 // Replies to the commands we send are small; console events can be larger.
-constexpr quint64 maxMessageSize = 16 * 1024 * 1024;
+constexpr quint64 maxMessageSize = quint64(16) * 1024 * 1024;
 
 QNetworkRequest endpointRequest(const QString &url)
 {

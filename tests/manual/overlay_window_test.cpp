@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Manual test for the overlay window backends (src/overlay). Not part of the
 // app. Shows a scene of opaque rectangles separated by fully transparent gaps
 // plus one semi-transparent rectangle, and runs a scripted scenario.

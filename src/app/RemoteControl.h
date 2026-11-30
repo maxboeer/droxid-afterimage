@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
 #include <QObject>
@@ -13,7 +14,7 @@ namespace dov {
 class RemoteControl : public QObject
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "io.github.discordoverlay.Control")
+    Q_CLASSINFO("D-Bus Interface", DOV_APP_ID ".Control")
 public:
     /// @param instanceName distinguishes deliberately separate instances
     ///        (development, tests); empty for the normal one.

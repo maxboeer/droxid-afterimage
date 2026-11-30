@@ -1,4 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "app/RemoteControl.h"
+
+#include "core/AppInfo.h"
 
 #include <QDBusConnection>
 #include <QDBusInterface>
@@ -11,11 +14,12 @@ namespace dov {
 namespace {
 
 const QString objectPath = u"/Control"_s;
-const QString interfaceName = u"io.github.discordoverlay.Control"_s;
+const QString interfaceName = QStringLiteral(DOV_APP_ID ".Control");
 
 QString serviceNameFor(const QString &instanceName)
 {
-    QString name = u"io.github.discordoverlay"_s;
+    // The application ID itself, which a Flatpak may own without extra permission.
+    QString name = appinfo::id();
     // Only characters that are valid in a D-Bus name element are kept.
     QString suffix;
     for (const QChar c : instanceName) {

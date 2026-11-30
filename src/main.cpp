@@ -1,14 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "app/Application.h"
 #include "app/RemoteControl.h"
 #include "app/SetupCommand.h"
 #include "app/UnixSignals.h"
+#include "core/AppInfo.h"
 #include "overlay/OverlayWindowFactory.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QIcon>
 #include <QScreen>
 #include <QTextStream>
 
+#include <span>
 #include <string_view>
 
 using namespace Qt::StringLiterals;
@@ -20,10 +24,11 @@ namespace {
 QString backendArgument(int argc, char **argv)
 {
     constexpr std::string_view option = "--backend";
-    for (int i = 1; i < argc; ++i) {
-        const std::string_view argument(argv[i]);
-        if (argument == option && i + 1 < argc)
-            return QString::fromLocal8Bit(argv[i + 1]);
+    const std::span<char *> arguments(argv, std::size_t(argc));
+    for (std::size_t i = 1; i < arguments.size(); ++i) {
+        const std::string_view argument(arguments[i]);
+        if (argument == option && i + 1 < arguments.size())
+            return QString::fromLocal8Bit(arguments[i + 1]);
         if (argument.starts_with(option) && argument.size() > option.size() && argument[option.size()] == '=') {
             const std::string_view value = argument.substr(option.size() + 1);
             return QString::fromLocal8Bit(value.data(), qsizetype(value.size()));
@@ -43,7 +48,8 @@ int main(int argc, char **argv)
     QApplication::setApplicationName(u"discord-overlay"_s);
     QApplication::setApplicationDisplayName(u"Discord Overlay"_s);
     QApplication::setApplicationVersion(QStringLiteral(DOV_VERSION));
-    QApplication::setDesktopFileName(u"discord-overlay"_s);
+    QApplication::setDesktopFileName(dov::appinfo::id());
+    QApplication::setWindowIcon(QIcon::fromTheme(dov::appinfo::id(), QIcon(u":/discord-overlay/icon.svg"_s)));
     // The overlay window is unmapped whenever there is nothing to show, so
     // closing the last window must not end the program.
     QApplication::setQuitOnLastWindowClosed(false);

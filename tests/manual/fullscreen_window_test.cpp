@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Companion to overlay_window_test: a plain fullscreen window painted solid
 // magenta, to check that an overlay is stacked above fullscreen applications.
 // Run with QT_QPA_PLATFORM=wayland or xcb. Stop with SIGTERM.

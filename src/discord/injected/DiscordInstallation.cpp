@@ -1,4 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "discord/injected/DiscordInstallation.h"
+
+#include "core/AppInfo.h"
 
 #include <QDir>
 #include <QFile>
@@ -19,7 +22,7 @@ constexpr QLatin1StringView debugPortFlagPrefix = "--remote-debugging-port"_L1;
 constexpr QLatin1StringView marker = "# Added by discord-overlay: lets the overlay read the video of voice calls."_L1;
 
 // Flags files hold a handful of short lines.
-constexpr qint64 maxFlagsFileSize = 256 * 1024;
+constexpr qint64 maxFlagsFileSize = qint64(256) * 1024;
 
 QStringList readLines(const QString &path)
 {
@@ -180,7 +183,9 @@ QString NativeDiscordInstallation::description() const
 
 bool NativeDiscordInstallation::isPresent() const
 {
-    return !QStandardPaths::findExecutable(m_binaryName).isEmpty();
+    // From inside a Flatpak the host's programs are invisible; the profile
+    // directory Discord creates on first start is the evidence then.
+    return !QStandardPaths::findExecutable(m_binaryName).isEmpty() || QFileInfo(userDataDir()).isDir();
 }
 
 QString NativeDiscordInstallation::userDataDir() const
@@ -188,13 +193,12 @@ QString NativeDiscordInstallation::userDataDir() const
     // "discord-ptb" keeps its profile in "discordptb".
     QString profile = m_binaryName;
     profile.remove(u'-');
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u'/' + profile;
+    return appinfo::hostConfigDir() + u'/' + profile;
 }
 
 QString NativeDiscordInstallation::flagsFilePath() const
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u'/' + m_binaryName
-        + "-flags.conf"_L1;
+    return appinfo::hostConfigDir() + u'/' + m_binaryName + "-flags.conf"_L1;
 }
 
 QString NativeDiscordInstallation::launchCommand() const

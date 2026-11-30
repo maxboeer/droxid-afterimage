@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Discord Overlay agent.
 //
 // This script is evaluated inside the Discord desktop client's main window by

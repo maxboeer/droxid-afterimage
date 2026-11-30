@@ -1,4 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "app/Autostart.h"
+
+#include "core/AppInfo.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -41,8 +44,10 @@ bool isRepresentable(const QString &command)
 } // namespace
 
 Autostart::Autostart()
-    : Autostart(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/autostart"_L1,
-                QCoreApplication::applicationFilePath())
+    : m_directory(appinfo::hostConfigDir() + "/autostart"_L1)
+    // Inside a Flatpak the executable's path means nothing to the session
+    // that reads the entry; there the program is started through flatpak.
+    , m_command(appinfo::isFlatpak() ? QString() : QCoreApplication::applicationFilePath())
 {
 }
 
@@ -54,7 +59,7 @@ Autostart::Autostart(QString directory, QString command)
 
 QString Autostart::entryPath() const
 {
-    return m_directory + "/discord-overlay.desktop"_L1;
+    return m_directory + u'/' + appinfo::id() + ".desktop"_L1;
 }
 
 bool Autostart::isEnabled() const
@@ -67,13 +72,14 @@ bool Autostart::setEnabled(bool enabled) const
     if (!enabled)
         return !QFile::exists(entryPath()) || QFile::remove(entryPath());
 
-    if (!isRepresentable(m_command) || !QDir().mkpath(m_directory))
+    const QString exec = m_command.isEmpty() ? appinfo::launchCommand() : execQuoted(m_command);
+    if ((!m_command.isEmpty() && !isRepresentable(m_command)) || !QDir().mkpath(m_directory))
         return false;
     QSaveFile file(entryPath());
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    const QString entry = "[Desktop Entry]\nType=Application\nName=Discord Overlay\nExec="_L1 + execQuoted(m_command)
-        + "\nIcon=camera-web\nX-GNOME-Autostart-enabled=true\n"_L1;
+    const QString entry = "[Desktop Entry]\nType=Application\nName=Discord Overlay\nExec="_L1 + exec + "\nIcon="_L1
+        + appinfo::id() + "\nX-GNOME-Autostart-enabled=true\n"_L1;
     return file.write(entry.toUtf8()) >= 0 && file.commit();
 }
 

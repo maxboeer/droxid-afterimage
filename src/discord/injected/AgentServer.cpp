@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "discord/injected/AgentServer.h"
 
 #include <QDataStream>
@@ -21,7 +22,7 @@ constexpr quint32 frameMagic = 0x46564f44; // "DOVF" read as a little-endian int
 constexpr qsizetype maxStreamKeyLength = 256;
 // A tile-sized JPEG is a few dozen kilobytes; a call snapshot a few. Nothing
 // legitimate comes near this, and it bounds what a peer can make us buffer.
-constexpr quint64 maxMessageSize = 4 * 1024 * 1024;
+constexpr quint64 maxMessageSize = quint64(4) * 1024 * 1024;
 
 /// 256 random bits from the operating system, as hex.
 QString randomToken()

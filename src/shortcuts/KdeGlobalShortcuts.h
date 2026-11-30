@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
 #include "shortcuts/GlobalShortcuts.h"
 
-#include <QHash>
+#include <QAction>
 
-class QAction;
+#include <map>
+#include <memory>
 
 namespace dov {
 
@@ -24,7 +26,7 @@ public:
     void setShortcut(const QString &actionId, const QString &description, const QKeySequence &sequence) override;
 
 private:
-    QHash<QString, QAction *> m_actions;
+    std::map<QString, std::unique_ptr<QAction>> m_actions;
 };
 
 } // namespace dov

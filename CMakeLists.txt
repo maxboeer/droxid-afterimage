@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.25)
 project(discord-overlay VERSION 0.1.0 LANGUAGES CXX)
 
@@ -8,6 +9,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_AUTOMOC ON)
 
 include(GNUInstallDirs)
+
+# The reverse-DNS application ID: the name of the desktop entry, the icon, the
+# AppStream metadata, the D-Bus service and the Flatpak.
+set(DOV_APP_ID "io.github.maxboeer.linux_discord_overlay")
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Multimedia Network WebSockets Widgets DBus)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -33,6 +38,7 @@ qt_add_library(dov STATIC
     src/app/SetupCommand.cpp         src/app/SetupCommand.h
     src/app/UnixSignals.cpp          src/app/UnixSignals.h
 
+    src/core/AppInfo.cpp             src/core/AppInfo.h
     src/core/CallState.h
 
     src/settings/SettingsGroup.cpp   src/settings/SettingsGroup.h
@@ -123,12 +129,19 @@ qt_add_resources(dov "agent"
     BASE src/discord/injected
     FILES src/discord/injected/agent.js)
 
+# The icon is also compiled in, so the tray icon works without installation.
+set_source_files_properties(data/icons/${DOV_APP_ID}.svg PROPERTIES QT_RESOURCE_ALIAS icon.svg)
+qt_add_resources(dov "icon"
+    PREFIX "/discord-overlay"
+    FILES data/icons/${DOV_APP_ID}.svg)
+
 target_include_directories(dov PUBLIC
     src
     # The generated QML type registration includes headers by bare file name.
     src/app src/ui src/settings)
 target_compile_definitions(dov PUBLIC
     DOV_VERSION="${PROJECT_VERSION}"
+    DOV_APP_ID="${DOV_APP_ID}"
     QT_NO_CAST_FROM_ASCII QT_NO_CAST_TO_ASCII QT_NO_KEYWORDS)
 target_compile_options(dov PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(dov PUBLIC
@@ -141,7 +154,10 @@ target_compile_options(discord-overlay PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(discord-overlay PRIVATE dov dovplugin)
 
 install(TARGETS discord-overlay RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES data/discord-overlay.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/${DOV_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/${DOV_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES data/icons/${DOV_APP_ID}.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/discord-overlay)
 
 option(DOV_BUILD_MANUAL_TESTS "Build the manual test programs under tests/manual" OFF)
 if(DOV_BUILD_MANUAL_TESTS)

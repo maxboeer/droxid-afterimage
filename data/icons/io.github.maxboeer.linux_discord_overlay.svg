@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3d45"/>
+      <stop offset="1" stop-color="#24262b"/>
+    </linearGradient>
+  </defs>
+  <!-- a second tile peeking out behind: the overlay shows several people -->
+  <rect x="52" y="34" width="176" height="124" rx="22" fill="#4b4f59"/>
+  <!-- the front tile with its "speaking" ring -->
+  <rect x="24" y="66" width="192" height="140" rx="26" fill="url(#tile)" stroke="#23a55a" stroke-width="12"/>
+  <!-- video camera -->
+  <rect x="64" y="108" width="80" height="58" rx="12" fill="#ffffff"/>
+  <path d="M152 127 L184 108 a4 4 0 0 1 6 3.5 v51 a4 4 0 0 1 -6 3.5 L152 147 Z" fill="#ffffff"/>
+  <circle cx="88" cy="128" r="8" fill="#23a55a"/>
+</svg>

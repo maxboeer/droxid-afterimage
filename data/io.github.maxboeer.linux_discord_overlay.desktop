@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Discord Overlay
+GenericName=Voice Call Overlay
 Comment=Shows the cameras and screen shares of a Discord voice call as a click-through overlay
 Exec=discord-overlay
-Icon=camera-web
-Categories=Network;Utility;
+Icon=io.github.maxboeer.linux_discord_overlay
+Categories=Network;Chat;
+Keywords=discord;overlay;camera;video;call;voice;
 StartupNotify=false
+SingleMainWindow=true

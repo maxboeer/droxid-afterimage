@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "discord/injected/InjectedDiscordSource.h"
 
 #include <QDateTime>
@@ -60,7 +61,7 @@ bool isDebuggerOnPort(const QUrl &url, quint16 port)
 /// anything else (other hosts, file:, data:, ...) is dropped.
 QUrl trustedAvatarUrl(const QString &text)
 {
-    const QUrl url(text, QUrl::StrictMode);
+    QUrl url(text, QUrl::StrictMode);
     if (url.isValid() && url.scheme() == "https"_L1 && isDiscordHost(url.host()))
         return url;
     return {};
@@ -103,7 +104,8 @@ InjectedDiscordSource::InjectedDiscordSource(Options options, QObject *parent)
 
 InjectedDiscordSource::~InjectedDiscordSource()
 {
-    stop();
+    // Explicitly this class's stop(): virtual dispatch is over in a destructor.
+    InjectedDiscordSource::stop();
 }
 
 QString InjectedDiscordSource::name() const
@@ -224,7 +226,8 @@ void InjectedDiscordSource::reportUnreachable()
                                            [](const auto &i) { return i->isDebugPortConfigured(); });
     if (!anyConfigured) {
         setStatus(Status::Error,
-                  tr("Discord is not set up for the overlay yet. Run \"discord-overlay --setup\" once, then restart Discord."));
+                  tr("Discord is not set up for the overlay yet. Open the overlay's settings (tray icon) and use "
+                     "\"Set up Discord\" on the Discord page, then restart Discord."));
         return;
     }
     setStatus(Status::WaitingForDiscord,

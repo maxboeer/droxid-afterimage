@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "shortcuts/GlobalShortcuts.h"
 
 #ifdef DOV_HAVE_KGLOBALACCEL

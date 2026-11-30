@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "app/UnixSignals.h"
 
 #include <atomic>
@@ -43,8 +44,10 @@ UnixSignals::UnixSignals(QObject *parent)
     action.sa_handler = forwardSignal;
     sigemptyset(&action.sa_mask);
     action.sa_flags = SA_RESTART;
-    sigaction(SIGINT, &action, nullptr);
-    sigaction(SIGTERM, &action, nullptr);
+    // sigaction only fails for invalid arguments, which these are not; if it
+    // did, the signal would simply keep its default action.
+    [[maybe_unused]] const int interrupt = sigaction(SIGINT, &action, nullptr);
+    [[maybe_unused]] const int terminate = sigaction(SIGTERM, &action, nullptr);
 }
 
 UnixSignals::~UnixSignals()

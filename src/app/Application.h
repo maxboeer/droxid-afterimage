@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
 #include "app/AppController.h"
@@ -13,12 +14,12 @@
 
 #include <QObject>
 #include <QQmlEngine>
+#include <QSystemTrayIcon>
 
 #include <memory>
 
 class QAction;
 class QMenu;
-class QSystemTrayIcon;
 
 namespace dov {
 
@@ -89,7 +90,7 @@ private:
     std::unique_ptr<DiscordSource> m_source;
 
     std::unique_ptr<QMenu> m_trayMenu;
-    QSystemTrayIcon *m_trayIcon = nullptr;
+    std::unique_ptr<QSystemTrayIcon> m_trayIcon;
     QAction *m_showAction = nullptr;
     QAction *m_editAction = nullptr;
     DiscordSource::Status m_lastStatus = DiscordSource::Status::Stopped;

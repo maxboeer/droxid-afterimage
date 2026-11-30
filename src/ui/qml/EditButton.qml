@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 
 // A minimal push button for the edit mode toolbar. The overlay scene avoids

@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "app/AppController.h"
 
+#include "core/AppInfo.h"
 #include "discord/injected/DiscordInstallation.h"
 
 #include <QCoreApplication>
@@ -59,6 +61,11 @@ AppController *AppController::create(QQmlEngine *, QJSEngine *)
 QString AppController::version() const
 {
     return QCoreApplication::applicationVersion();
+}
+
+QString AppController::launchCommand() const
+{
+    return appinfo::launchCommand();
 }
 
 void AppController::setWindowBackend(const QString &name)

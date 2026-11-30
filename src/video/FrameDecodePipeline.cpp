@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "video/FrameDecodePipeline.h"
 
 #include "video/FrameDecoder.h"
@@ -20,7 +21,7 @@ struct FrameDecodePipeline::Stream {
 
     // Only touched by the one task that is running for this stream.
     std::unique_ptr<FrameDecoder> decoder;
-    FrameCodec decoderCodec{};
+    FrameCodec decoderCodec = FrameCodec::Jpeg;
 };
 
 FrameDecodePipeline::FrameDecodePipeline(QObject *parent)

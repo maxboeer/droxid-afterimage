@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
 #include "app/Autostart.h"
@@ -25,6 +26,7 @@ class AppController : public QObject
     QML_NAMED_ELEMENT(App)
     QML_SINGLETON
     Q_PROPERTY(QString version READ version CONSTANT FINAL)
+    Q_PROPERTY(QString launchCommand READ launchCommand CONSTANT FINAL)
     Q_PROPERTY(QString windowBackend READ windowBackend NOTIFY windowBackendChanged FINAL)
     Q_PROPERTY(QStringList screenNames READ screenNames NOTIFY screensChanged FINAL)
     Q_PROPERTY(QString primaryScreenName READ primaryScreenName NOTIFY screensChanged FINAL)
@@ -51,6 +53,9 @@ public:
     static AppController *create(QQmlEngine *qmlEngine, QJSEngine *jsEngine);
 
     QString version() const;
+    /// The command that starts this program, for texts that tell the user
+    /// what to bind to a key ("discord-overlay" or "flatpak run <id>").
+    QString launchCommand() const;
 
     /// Name of the overlay window technique in use, for the "About" text.
     QString windowBackend() const { return m_windowBackend; }

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.maxboeer.linux_discord_overlay</id>
+  <name>Discord Overlay</name>
+  <summary>See the cameras of your voice call on top of your game</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.maxboeer">
+    <name>maxboeer</name>
+  </developer>
+  <description>
+    <p>
+      Discord Overlay shows the cameras and screen shares of everyone in your Discord voice call
+      as small tiles on top of whatever you are doing, including fullscreen games. The tiles are
+      transparent to the mouse, so they never get in the way.
+    </p>
+    <ul>
+      <li>Live video of every participant, with a border around whoever is speaking</li>
+      <li>Avatar tiles for people without a camera, mute and deafen indicators</li>
+      <li>Move and resize the tiles with the mouse, started by a keyboard shortcut</li>
+      <li>A settings window for position, size, look, frame rate and shortcuts</li>
+      <li>Works on KDE Plasma, Sway, Hyprland and other Wayland desktops with layer-shell, and on X11</li>
+    </ul>
+    <p>
+      This is an unofficial tool, not affiliated with or endorsed by Discord Inc. It reads the
+      video from the Discord desktop client running on the same computer, which requires
+      starting Discord with a local debugging port and running a script inside it. That is a
+      modification of the client, which Discord's terms of service do not allow; use it at your
+      own risk. The settings window explains the one-time setup.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.maxboeer.linux_discord_overlay.desktop</launchable>
+  <url type="homepage">https://github.com/maxboeer/linux-discord-overlay</url>
+  <url type="bugtracker">https://github.com/maxboeer/linux-discord-overlay/issues</url>
+  <url type="vcs-browser">https://github.com/maxboeer/linux-discord-overlay</url>
+  <categories>
+    <category>Network</category>
+    <category>Chat</category>
+  </categories>
+  <keywords>
+    <keyword>discord</keyword>
+    <keyword>overlay</keyword>
+    <keyword>camera</keyword>
+    <keyword>voice</keyword>
+  </keywords>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+  </content_rating>
+  <provides>
+    <binary>discord-overlay</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-11-30">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

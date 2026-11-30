@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -43,8 +44,8 @@ SettingsPage {
                 color: Qt.alpha(palette.windowText, 0.65)
             }
         }
-        Command { command: "discord-overlay --toggle-edit"; what: qsTr("Move and resize the overlay") }
-        Command { command: "discord-overlay --toggle"; what: qsTr("Show or hide the overlay") }
+        Command { command: App.launchCommand + " --toggle-edit"; what: qsTr("Move and resize the overlay") }
+        Command { command: App.launchCommand + " --toggle"; what: qsTr("Show or hide the overlay") }
     }
 
     SettingRow {
