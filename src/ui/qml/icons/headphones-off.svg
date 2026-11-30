@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Crossed-out headphones, drawn in white for the red status badge. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4.5 14v-2.5a7.5 7.5 0 0 1 15 0v2.5" stroke="#ffffff" stroke-width="2"/>
+  <rect x="2.6" y="12" width="5.6" height="9" rx="2" fill="#ffffff"/>
+  <rect x="15.8" y="12" width="5.6" height="9" rx="2" fill="#ffffff"/>
+  <!-- The slash, on a wider stroke in the badge colour that separates it from the symbol. -->
+  <path d="M6 3l12 18" stroke="#ed4245" stroke-width="4.2"/>
+  <path d="M6 3l12 18" stroke="#ffffff" stroke-width="1.8"/>
+</svg>

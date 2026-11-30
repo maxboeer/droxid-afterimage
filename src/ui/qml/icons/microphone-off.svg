@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- A crossed-out microphone, drawn in white for the red status badge. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="8.5" y="2.5" width="7" height="11.5" rx="3.5" fill="#ffffff"/>
+  <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.8 21.2h6.4" stroke="#ffffff" stroke-width="2"/>
+  <!-- The slash, on a wider stroke in the badge colour that separates it from the symbol. -->
+  <path d="M6 3l12 18" stroke="#ed4245" stroke-width="4.2"/>
+  <path d="M6 3l12 18" stroke="#ffffff" stroke-width="1.8"/>
+</svg>

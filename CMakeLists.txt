@@ -142,6 +142,9 @@ qt_add_qml_module(afterimage
         src/ui/qml/settings/VideoPage.qml
         src/ui/qml/settings/ShortcutsPage.qml
         src/ui/qml/settings/DiscordPage.qml
+    RESOURCES
+        src/ui/qml/icons/microphone-off.svg
+        src/ui/qml/icons/headphones-off.svg
 )
 
 # The script InjectedDiscordSource evaluates inside the Discord client.
