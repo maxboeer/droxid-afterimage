@@ -1,0 +1,34 @@
+#pragma once
+
+#include <QObject>
+#include <QPointer>
+
+class QQmlEngine;
+class QQuickWindow;
+
+namespace dov {
+
+/// The settings window: an ordinary application window whose content is the
+/// QML type DiscordOverlay.SettingsWindow. It is created the first time it is
+/// shown and destroyed when closed, so an idle overlay carries no settings UI.
+class SettingsWindow : public QObject
+{
+    Q_OBJECT
+public:
+    explicit SettingsWindow(QQmlEngine *engine, QObject *parent = nullptr);
+    ~SettingsWindow() override;
+
+    /// Opens the window, or brings it to the front if it is already open.
+    void show();
+    void close();
+    bool isOpen() const;
+
+Q_SIGNALS:
+    void openChanged(bool open);
+
+private:
+    QQmlEngine *m_engine;
+    QPointer<QQuickWindow> m_window;
+};
+
+} // namespace dov

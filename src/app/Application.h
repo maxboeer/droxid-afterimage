@@ -1,8 +1,10 @@
 #pragma once
 
+#include "app/AppController.h"
 #include "app/OverlayController.h"
 #include "core/CallState.h"
 #include "settings/Settings.h"
+#include "ui/SettingsWindow.h"
 #include "discord/DiscordSource.h"
 #include "discord/injected/InjectedDiscordSource.h"
 #include "video/FrameRouter.h"
@@ -30,6 +32,7 @@ public:
         QString sourceName = QStringLiteral("discord"); ///< "discord" or "mock"
         int mockParticipants = 5;
         bool startInEditMode = false;
+        bool openSettings = false; ///< Show the settings window at start-up.
         InjectedDiscordSource::Options discord;
         /// Config file to use; empty means Settings::defaultFilePath().
         QString configPath;
@@ -54,6 +57,10 @@ private:
     void applyCaptureOptions();
     void applyTiles();
 
+    /// Whether stand-in tiles are shown because there is no call but the user
+    /// is arranging or configuring the overlay and needs to see something.
+    bool previewWanted() const;
+
     Options m_options;
     Settings m_settings;
     CallState m_call; ///< The call as the source reported it, unfiltered.
@@ -61,6 +68,8 @@ private:
     QQmlEngine m_engine;
     FrameRouter m_frameRouter;
     OverlayController m_controller;
+    AppController m_app;
+    SettingsWindow m_settingsWindow;
     std::unique_ptr<OverlayWindow> m_window;
     std::unique_ptr<DiscordSource> m_source;
 

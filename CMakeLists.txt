@@ -24,7 +24,9 @@ endif()
 # Everything except main() lives in a library, so the tests can link the real
 # code including the QML scene.
 qt_add_library(dov STATIC
+    src/app/AppController.cpp        src/app/AppController.h
     src/app/Application.cpp          src/app/Application.h
+    src/app/Autostart.cpp            src/app/Autostart.h
     src/app/OverlayController.cpp    src/app/OverlayController.h
     src/app/SetupCommand.cpp         src/app/SetupCommand.h
 
@@ -57,6 +59,7 @@ qt_add_library(dov STATIC
     src/overlay/X11OverlayWindow.cpp       src/overlay/X11OverlayWindow.h
     src/overlay/WaylandGlobals.cpp         src/overlay/WaylandGlobals.h
 
+    src/ui/SettingsWindow.cpp        src/ui/SettingsWindow.h
     src/ui/TileModel.cpp             src/ui/TileModel.h
     src/ui/VideoFeed.cpp             src/ui/VideoFeed.h
 )
@@ -84,6 +87,7 @@ qt_add_qml_module(dov
         src/ui/qml/VideoLayer.qml
         src/ui/qml/Avatar.qml
         src/ui/qml/StatusBadge.qml
+        src/ui/qml/settings/SettingsWindow.qml
 )
 
 # The script InjectedDiscordSource evaluates inside the Discord client.
@@ -140,4 +144,5 @@ if(BUILD_TESTING)
     dov_add_test(tst_agentserver)
     dov_add_test(tst_framedecodepipeline)
     dov_add_test(tst_settings)
+    dov_add_test(tst_autostart)
 endif()

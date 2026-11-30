@@ -52,6 +52,7 @@ int main(int argc, char **argv)
         {u"source"_s, u"Where call data comes from: discord, mock."_s, u"name"_s, u"discord"_s},
         {u"mock-participants"_s, u"Number of fake participants for --source mock."_s, u"count"_s, u"5"_s},
         {u"edit"_s, u"Start with the overlay accepting mouse input."_s},
+        {u"settings"_s, u"Open the settings window."_s},
         {u"setup"_s, u"Make Discord start with the DevTools port the overlay needs, then exit."_s},
         {u"remove-setup"_s, u"Undo --setup, then exit."_s},
         {u"debug-port"_s, u"Connect to Discord's DevTools on this port instead of detecting it."_s, u"port"_s},
@@ -82,6 +83,7 @@ int main(int argc, char **argv)
     options.sourceName = parser.value(u"source"_s);
     options.mockParticipants = parser.value(u"mock-participants"_s).toInt();
     options.startInEditMode = parser.isSet(u"edit"_s);
+    options.openSettings = parser.isSet(u"settings"_s);
     if (parser.isSet(u"debug-port"_s))
         options.discord.debugPort = parser.value(u"debug-port"_s).toUShort();
     options.discord.selfTest = parser.isSet(u"self-test"_s);

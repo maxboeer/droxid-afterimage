@@ -43,6 +43,26 @@ OverlayPlacement placementOf(const LayoutSettings &layout)
     return placement;
 }
 
+/// Stand-in participants shown while arranging or configuring the overlay
+/// outside a call, so there is something to look at.
+CallState previewCall()
+{
+    CallState call;
+    call.inCall = true;
+    call.channelName = Application::tr("Preview");
+    const QString names[] = {Application::tr("You"), Application::tr("Alex"), Application::tr("Sam")};
+    for (int i = 0; i < 3; ++i) {
+        Participant participant;
+        participant.id = u"preview-%1"_s.arg(i);
+        participant.displayName = names[i];
+        participant.isSelf = i == 0;
+        participant.speaking = i == 1;
+        participant.muted = i == 2;
+        call.participants.append(participant);
+    }
+    return call;
+}
+
 } // namespace
 
 Application::Application(Options options, QObject *parent)
@@ -50,6 +70,8 @@ Application::Application(Options options, QObject *parent)
     , m_options(std::move(options))
     , m_settings(m_options.configPath.isEmpty() ? Settings::defaultFilePath() : m_options.configPath)
     , m_controller(nullptr)
+    , m_app(nullptr)
+    , m_settingsWindow(&m_engine)
 {
 }
 
@@ -70,6 +92,7 @@ bool Application::start()
     m_controller.setEditMode(m_options.startInEditMode);
 
     m_window = OverlayWindowFactory::create(&m_engine);
+    m_app.setWindowBackend(m_window->backendName());
     m_window->setInteractive(m_controller.editMode());
     applyPlacement();
     applyCaptureOptions();
@@ -81,6 +104,11 @@ bool Application::start()
     connect(m_settings.participants(), &SettingsGroup::changed, this, &Application::applyTiles);
     m_window->initialize(QUrl(u"qrc:/qt/qml/DiscordOverlay/src/ui/qml/Main.qml"_s));
     connect(&m_controller, &OverlayController::editModeChanged, m_window.get(), &OverlayWindow::setInteractive);
+    connect(&m_controller, &OverlayController::editModeChanged, this, &Application::applyTiles);
+
+    connect(&m_app, &AppController::settingsRequested, &m_settingsWindow, &SettingsWindow::show);
+    connect(&m_settingsWindow, &SettingsWindow::openChanged, &m_app, &AppController::setSettingsOpen);
+    connect(&m_app, &AppController::settingsOpenChanged, this, &Application::applyTiles);
 
     connect(m_source.get(), &DiscordSource::callStateChanged, this, &Application::onCallStateChanged);
     connect(m_source.get(), &DiscordSource::statusChanged, this, &Application::onSourceStatusChanged);
@@ -90,6 +118,8 @@ bool Application::start()
 
     m_window->setOverlayEnabled(true);
     m_source->start();
+    if (m_options.openSettings)
+        m_app.openSettings();
     return true;
 }
 
@@ -133,6 +163,8 @@ void Application::applyTiles()
     const ParticipantSettings &participants = *m_settings.participants();
 
     CallState shown = m_call;
+    if (!shown.inCall && previewWanted())
+        shown = previewCall();
     if (!participants.showSelf())
         shown.participants.removeIf([](const Participant &p) { return p.isSelf; });
     if (!participants.showScreenShares()) {
@@ -143,6 +175,11 @@ void Application::applyTiles()
     m_controller.tiles()->setShowParticipantsWithoutVideo(participants.showWithoutVideo());
     m_controller.tiles()->setCallState(shown);
     m_frameRouter.retainOnly(m_controller.tiles()->streamKeys());
+}
+
+bool Application::previewWanted() const
+{
+    return m_controller.editMode() || m_app.settingsOpen();
 }
 
 void Application::setupTrayIcon()
@@ -164,7 +201,11 @@ void Application::setupTrayIcon()
     connect(m_editAction, &QAction::toggled, &m_controller, &OverlayController::setEditMode);
 
     m_trayMenu->addSeparator();
-    connect(m_trayMenu->addAction(tr("Quit")), &QAction::triggered, qApp, &QCoreApplication::quit);
+    connect(m_trayMenu->addAction(QIcon::fromTheme(u"configure"_s), tr("Settings…")), &QAction::triggered, &m_app,
+            &AppController::openSettings);
+    m_trayMenu->addSeparator();
+    connect(m_trayMenu->addAction(QIcon::fromTheme(u"application-exit"_s), tr("Quit")), &QAction::triggered, qApp,
+            &QCoreApplication::quit);
 
     QIcon icon = QIcon::fromTheme(u"camera-web"_s);
     if (icon.isNull())
@@ -193,6 +234,7 @@ void Application::onSourceStatusChanged(DiscordSource::Status status, const QStr
     // "Discord is not running" is a normal state and stays silent.
     const bool isError = status == DiscordSource::Status::Error;
     m_controller.setStatusText(isError ? text : QString());
+    m_app.setConnection(status, text);
 
     if (m_trayIcon) {
         m_trayIcon->setToolTip(text.isEmpty() ? tr("Discord Overlay") : tr("Discord Overlay: %1").arg(text));
