@@ -163,7 +163,9 @@ void AppController::setAutostart(bool enabled)
 {
     if (m_autostart.isEnabled() == enabled)
         return;
-    m_autostart.setEnabled(enabled);
+    if (!m_autostart.setEnabled(enabled))
+        qWarning("could not change the autostart entry %s", qUtf8Printable(m_autostart.entryPath()));
+    // Emitted even on failure, so a switch bound to the property snaps back.
     Q_EMIT autostartChanged();
 }
 

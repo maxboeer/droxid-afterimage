@@ -89,6 +89,20 @@ private Q_SLOTS:
         QVERIFY(installation.isDebugPortConfigured());
         QVERIFY(installation.configureDebugPort(&error));
         QCOMPARE(read(installation.flagsFilePath()), u"--remote-debugging-port=9222\n"_s);
+
+        // Removing our setup must not remove a port that was never ours.
+        QVERIFY(installation.unconfigureDebugPort(&error));
+        QCOMPARE(read(installation.flagsFilePath()), u"--remote-debugging-port=9222\n"_s);
+        QVERIFY(installation.isDebugPortConfigured());
+    }
+
+    void ignoresThingsThatAreNotRegularFiles()
+    {
+        QTemporaryDir dir;
+        const FakeInstallation installation(dir.path());
+        // A directory where the port file should be (a FIFO would block).
+        QVERIFY(QDir().mkpath(installation.userDataDir() + "/DevToolsActivePort"_L1));
+        QVERIFY(!installation.announcedDebugPort());
     }
 
     void readsTheAnnouncedPort_data()

@@ -47,6 +47,7 @@ SettingsPage {
             text: App.connectionText.length > 0 ? App.connectionText
               : App.connectionState === App.ConnectionState.Connected ? qsTr("Connected to Discord")
               : qsTr("Not connected")
+            textFormat: Text.PlainText
             wrapMode: Text.WordWrap
         }
     }
@@ -57,7 +58,7 @@ SettingsPage {
         Layout.fillWidth: true
         Layout.topMargin: 8
         wrapMode: Text.WordWrap
-        text: qsTr("Setup makes Discord start with a local debugging port, which lets the overlay read the video of your call. While Discord runs, any program under your user account could use that port to control Discord. Running a script inside Discord goes against Discord's terms of service, like any other modification of the client.")
+        text: qsTr("Setup makes Discord start with a local debugging port, which lets the overlay read the video of your call. While Discord runs, any program and any user on this computer could use that port to control Discord. Running a script inside Discord goes against Discord's terms of service, like any other modification of the client.")
     }
 
     SettingRow {
@@ -80,6 +81,7 @@ SettingsPage {
         visible: page.error.length > 0
         wrapMode: Text.WordWrap
         text: page.error
+        textFormat: Text.PlainText
         color: page.bad
     }
     Label {
@@ -98,7 +100,7 @@ SettingsPage {
     }
     SettingRow {
         title: qsTr("Reset all settings")
-        description: qsTr("Restore every setting on every page to its default value.")
+        description: qsTr("Restore all overlay settings on the other pages to their defaults. Start-up and the Discord setup are not changed.")
         Button {
             text: qsTr("Reset all settings…")
             icon.name: "edit-undo"
@@ -119,7 +121,7 @@ SettingsPage {
         Label {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: qsTr("Every setting returns to its default value. This cannot be undone.")
+            text: qsTr("All overlay settings return to their default values. This cannot be undone.")
         }
     }
 }

@@ -46,7 +46,8 @@ public:
     /// next time Discord starts. Returns false and sets @p error on failure.
     bool configureDebugPort(QString *error) const;
 
-    /// Removes what configureDebugPort() added.
+    /// Removes what configureDebugPort() added. A debugging port the user
+    /// configured themselves is left alone.
     bool unconfigureDebugPort(QString *error) const;
 
     /// All installations found on this machine.
@@ -82,7 +83,8 @@ private:
 class NativeDiscordInstallation : public DiscordInstallation
 {
 public:
-    /// @param binaryName e.g. "discord"; also the profile directory name
+    /// @param binaryName e.g. "discord-ptb"; the profile directory is this
+    ///        name without hyphens ("discordptb")
     explicit NativeDiscordInstallation(QString binaryName);
 
     QString description() const override;

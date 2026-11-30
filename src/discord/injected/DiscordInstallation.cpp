@@ -18,12 +18,19 @@ constexpr QLatin1StringView debugPortFlag = "--remote-debugging-port=0"_L1;
 constexpr QLatin1StringView debugPortFlagPrefix = "--remote-debugging-port"_L1;
 constexpr QLatin1StringView marker = "# Added by discord-overlay: lets the overlay read the video of voice calls."_L1;
 
+// Flags files hold a handful of short lines.
+constexpr qint64 maxFlagsFileSize = 256 * 1024;
+
 QStringList readLines(const QString &path)
 {
+    // Regular files only: opening a FIFO or device someone put there would
+    // block the user interface.
+    if (!QFileInfo(path).isFile())
+        return {};
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
         return {};
-    return QString::fromUtf8(file.readAll()).split(u'\n');
+    return QString::fromUtf8(file.read(maxFlagsFileSize)).split(u'\n');
 }
 
 bool writeLines(const QString &path, QStringList lines, QString *error)
@@ -58,11 +65,14 @@ DiscordInstallation::~DiscordInstallation() = default;
 std::optional<quint16> DiscordInstallation::announcedDebugPort() const
 {
     // Chromium writes two lines: the port and the browser target's path.
-    QFile file(userDataDir() + "/DevToolsActivePort"_L1);
+    const QString path = userDataDir() + "/DevToolsActivePort"_L1;
+    if (!QFileInfo(path).isFile())
+        return std::nullopt;
+    QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
         return std::nullopt;
     bool ok = false;
-    const uint port = file.readLine().trimmed().toUInt(&ok);
+    const uint port = file.readLine(16).trimmed().toUInt(&ok);
     if (!ok || port == 0 || port > 65535)
         return std::nullopt;
     return quint16(port);
@@ -87,9 +97,20 @@ bool DiscordInstallation::unconfigureDebugPort(QString *error) const
 {
     if (!QFileInfo::exists(flagsFilePath()))
         return true;
+    // Remove exactly what configureDebugPort() wrote: the marker and the flag
+    // after it. A debugging port the user set up themselves stays.
     QStringList lines = readLines(flagsFilePath());
-    lines.removeIf([](const QString &line) { return isDebugPortLine(line) || line.trimmed() == marker; });
-    return writeLines(flagsFilePath(), lines, error);
+    bool changed = false;
+    for (qsizetype i = 0; i < lines.size(); ++i) {
+        if (lines.at(i).trimmed() != marker)
+            continue;
+        lines.removeAt(i);
+        if (i < lines.size() && lines.at(i).trimmed() == debugPortFlag)
+            lines.removeAt(i);
+        changed = true;
+        --i;
+    }
+    return !changed || writeLines(flagsFilePath(), lines, error);
 }
 
 std::vector<std::unique_ptr<DiscordInstallation>> DiscordInstallation::detect()

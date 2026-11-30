@@ -35,8 +35,8 @@ int forEachInstallation(bool configure)
                "the overlay connects by itself once Discord is running.\n"
                "\n"
                "What this changes: Discord now opens a DevTools port on 127.0.0.1 while it\n"
-               "runs. The overlay needs it to read the call's video, but any program running\n"
-               "under your user account could use the same port to control Discord. Undo with\n"
+               "runs. The overlay needs it to read the call's video, but any program and any\n"
+               "user on this computer could use the same port to control Discord. Undo with\n"
                "\"discord-overlay --remove-setup\".\n";
     }
     return exitCode;

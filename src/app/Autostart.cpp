@@ -12,12 +12,30 @@ namespace dov {
 
 namespace {
 
-/// Quotes an argument for the Exec key of a desktop entry.
+/// Quotes one argument for the Exec key of a desktop entry, following the
+/// Desktop Entry Specification: inside double quotes, the double quote,
+/// backtick, dollar sign and backslash are escaped with a backslash; then,
+/// because Exec is a "string" value, every backslash is doubled once more;
+/// and % becomes %% so that it is not taken for a field code.
 QString execQuoted(const QString &argument)
 {
-    QString escaped = argument;
-    escaped.replace(u'\\', "\\\\"_L1).replace(u'"', "\\\""_L1).replace(u'$', "\\$"_L1).replace(u'`', "\\`"_L1);
-    return u'"' + escaped + u'"';
+    QString quoted;
+    for (const QChar c : argument) {
+        if (c == u'"' || c == u'`' || c == u'$' || c == u'\\')
+            quoted += u'\\';
+        quoted += c;
+    }
+    quoted.replace(u'\\', "\\\\"_L1);
+    quoted.replace(u'%', "%%"_L1);
+    return u'"' + quoted + u'"';
+}
+
+/// A path with control characters (a newline would start a new key) can not
+/// be written into a desktop entry safely.
+bool isRepresentable(const QString &command)
+{
+    return !command.isEmpty()
+        && std::none_of(command.cbegin(), command.cend(), [](QChar c) { return c.category() == QChar::Other_Control; });
 }
 
 } // namespace
@@ -49,7 +67,7 @@ bool Autostart::setEnabled(bool enabled) const
     if (!enabled)
         return !QFile::exists(entryPath()) || QFile::remove(entryPath());
 
-    if (!QDir().mkpath(m_directory))
+    if (!isRepresentable(m_command) || !QDir().mkpath(m_directory))
         return false;
     QSaveFile file(entryPath());
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
