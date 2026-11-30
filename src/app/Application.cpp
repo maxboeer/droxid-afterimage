@@ -19,10 +19,36 @@ Q_LOGGING_CATEGORY(lcApp, "dov.app")
 
 namespace dov {
 
-Application::Application(Settings settings, Options options, QObject *parent)
+namespace {
+
+OverlayPlacement placementOf(const LayoutSettings &layout)
+{
+    OverlayPlacement placement;
+    switch (layout.corner()) {
+    case LayoutSettings::Corner::TopLeft:
+        placement.corner = Qt::TopLeftCorner;
+        break;
+    case LayoutSettings::Corner::TopRight:
+        placement.corner = Qt::TopRightCorner;
+        break;
+    case LayoutSettings::Corner::BottomLeft:
+        placement.corner = Qt::BottomLeftCorner;
+        break;
+    case LayoutSettings::Corner::BottomRight:
+        placement.corner = Qt::BottomRightCorner;
+        break;
+    }
+    placement.margin = QPoint(layout.marginX(), layout.marginY());
+    placement.screenName = layout.screenName();
+    return placement;
+}
+
+} // namespace
+
+Application::Application(Options options, QObject *parent)
     : QObject(parent)
-    , m_settings(std::move(settings))
     , m_options(std::move(options))
+    , m_settings(m_options.configPath.isEmpty() ? Settings::defaultFilePath() : m_options.configPath)
     , m_controller(nullptr)
 {
 }
@@ -41,12 +67,18 @@ bool Application::start()
         return false;
     }
 
-    applySettings();
     m_controller.setEditMode(m_options.startInEditMode);
 
     m_window = OverlayWindowFactory::create(&m_engine);
-    m_window->setPlacement(m_settings.placement);
     m_window->setInteractive(m_controller.editMode());
+    applyPlacement();
+    applyCaptureOptions();
+    applyTiles();
+    connect(m_settings.layout(), &SettingsGroup::changed, this, &Application::applyPlacement);
+    connect(m_settings.layout(), &SettingsGroup::changed, this, &Application::applyCaptureOptions);
+    connect(m_settings.video(), &SettingsGroup::changed, this, &Application::applyCaptureOptions);
+    connect(m_settings.participants(), &SettingsGroup::changed, this, &Application::applyCaptureOptions);
+    connect(m_settings.participants(), &SettingsGroup::changed, this, &Application::applyTiles);
     m_window->initialize(QUrl(u"qrc:/qt/qml/DiscordOverlay/src/ui/qml/Main.qml"_s));
     connect(&m_controller, &OverlayController::editModeChanged, m_window.get(), &OverlayWindow::setInteractive);
 
@@ -70,23 +102,47 @@ std::unique_ptr<DiscordSource> Application::createSource() const
     return nullptr;
 }
 
-void Application::applySettings()
+void Application::applyPlacement()
 {
-    m_controller.setTileWidth(m_settings.tileWidth);
-    m_controller.setColumns(m_settings.columns);
-    m_controller.setSpacing(m_settings.spacing);
-    m_controller.setTileOpacity(m_settings.opacity);
-    m_controller.setShowNames(m_settings.showNames);
-    m_controller.tiles()->setShowParticipantsWithoutVideo(m_settings.showParticipantsWithoutVideo);
+    m_window->setPlacement(placementOf(*m_settings.layout()));
+}
 
-    // A tile is tileWidth logical pixels wide. Capturing more than its size
-    // in device pixels only costs CPU in Discord, so ask for exactly that,
-    // within the configured ceiling.
-    const int tilePixels = qCeil(m_settings.tileWidth * qGuiApp->devicePixelRatio());
-    CaptureOptions capture = m_settings.capture;
-    capture.maxWidth = qMin(capture.maxWidth, tilePixels);
-    capture.maxHeight = qMin(capture.maxHeight, tilePixels);
+void Application::applyCaptureOptions()
+{
+    const VideoSettings &video = *m_settings.video();
+    const ParticipantSettings &participants = *m_settings.participants();
+
+    // A tile is tileWidth logical pixels wide. Capturing much more than its
+    // size in device pixels only costs CPU time inside Discord.
+    const double tilePixels = m_settings.layout()->tileWidth() * qGuiApp->devicePixelRatio();
+    const int box = qCeil(tilePixels * video.resolutionScale());
+
+    CaptureOptions capture;
+    capture.maxWidth = box;
+    capture.maxHeight = box;
+    capture.framesPerSecond = video.framesPerSecond();
+    capture.quality = video.quality();
+    capture.includeSelf = participants.showSelf();
+    capture.includeScreens = participants.showScreenShares();
+    capture.keepVideoWhileHidden = video.keepVideoWhileHidden();
     m_source->setCaptureOptions(capture);
+}
+
+void Application::applyTiles()
+{
+    const ParticipantSettings &participants = *m_settings.participants();
+
+    CallState shown = m_call;
+    if (!participants.showSelf())
+        shown.participants.removeIf([](const Participant &p) { return p.isSelf; });
+    if (!participants.showScreenShares()) {
+        for (Participant &participant : shown.participants)
+            participant.streams.removeIf([](const VideoStream &s) { return s.kind == StreamKind::Screen; });
+    }
+
+    m_controller.tiles()->setShowParticipantsWithoutVideo(participants.showWithoutVideo());
+    m_controller.tiles()->setCallState(shown);
+    m_frameRouter.retainOnly(m_controller.tiles()->streamKeys());
 }
 
 void Application::setupTrayIcon()
@@ -125,8 +181,8 @@ void Application::setupTrayIcon()
 
 void Application::onCallStateChanged(const CallState &state)
 {
-    m_controller.tiles()->setCallState(state);
-    m_frameRouter.retainOnly(m_controller.tiles()->streamKeys());
+    m_call = state;
+    applyTiles();
 }
 
 void Application::onSourceStatusChanged(DiscordSource::Status status, const QString &text)

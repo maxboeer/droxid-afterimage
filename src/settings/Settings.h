@@ -1,0 +1,78 @@
+#pragma once
+
+#include "settings/AppearanceSettings.h"
+#include "settings/LayoutSettings.h"
+#include "settings/ParticipantSettings.h"
+#include "settings/ShortcutSettings.h"
+#include "settings/VideoSettings.h"
+
+#include <QObject>
+#include <QTimer>
+#include <QtQml/qqmlregistration.h>
+
+#include <array>
+
+class QJSEngine;
+class QQmlEngine;
+
+namespace dov {
+
+/// All user settings: the single source of truth that the overlay scene, the
+/// settings window and the application logic read from and write to.
+///
+/// Settings are organised in groups (see SettingsGroup). Every change is
+/// applied immediately by whoever listens to the group, and written to the
+/// config file shortly afterwards; there is no "apply" step and the file never
+/// has to be edited by hand.
+class Settings : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+    Q_PROPERTY(dov::LayoutSettings *layout READ layout CONSTANT FINAL)
+    Q_PROPERTY(dov::AppearanceSettings *appearance READ appearance CONSTANT FINAL)
+    Q_PROPERTY(dov::ParticipantSettings *participants READ participants CONSTANT FINAL)
+    Q_PROPERTY(dov::VideoSettings *video READ video CONSTANT FINAL)
+    Q_PROPERTY(dov::ShortcutSettings *shortcuts READ shortcuts CONSTANT FINAL)
+public:
+    /// Loads @p filePath if it exists. Deliberately not default-constructible:
+    /// the QML engine must use create() instead of making its own instance.
+    explicit Settings(const QString &filePath, QObject *parent = nullptr);
+    ~Settings() override;
+
+    /// Hands the application's instance to the QML engine (QML_SINGLETON hook).
+    static Settings *create(QQmlEngine *qmlEngine, QJSEngine *jsEngine);
+
+    /// ~/.config/discord-overlay/discord-overlay.conf
+    static QString defaultFilePath();
+    QString filePath() const { return m_filePath; }
+
+    LayoutSettings *layout() { return &m_layout; }
+    AppearanceSettings *appearance() { return &m_appearance; }
+    ParticipantSettings *participants() { return &m_participants; }
+    VideoSettings *video() { return &m_video; }
+    ShortcutSettings *shortcuts() { return &m_shortcuts; }
+
+    Q_INVOKABLE void resetAll();
+
+    /// Writes pending changes now instead of after the usual short delay.
+    void flush();
+
+Q_SIGNALS:
+    /// Any setting of any group changed.
+    void changed();
+
+private:
+    std::array<SettingsGroup *, 5> groups();
+
+    QString m_filePath;
+    LayoutSettings m_layout;
+    AppearanceSettings m_appearance;
+    ParticipantSettings m_participants;
+    VideoSettings m_video;
+    ShortcutSettings m_shortcuts;
+    QTimer m_saveTimer;
+    bool m_loading = false;
+};
+
+} // namespace dov

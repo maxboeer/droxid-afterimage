@@ -18,14 +18,14 @@ Item {
     required property bool hasVideo
     required property bool isScreen
 
-    readonly property real cornerRadius: 10
+    readonly property real cornerRadius: Math.min(Settings.appearance.cornerRadius, height / 2)
     readonly property bool showVideo: videoLoader.item !== null && videoLoader.item.live
     property real appear: 0
 
     // Grid and Column size themselves from implicit sizes, not width/height.
-    implicitWidth: Overlay.tileWidth
+    implicitWidth: Settings.layout.tileWidth
     implicitHeight: Math.round(implicitWidth * 9 / 16)
-    opacity: Overlay.tileOpacity * appear
+    opacity: Settings.appearance.opacity * appear
 
     Behavior on appear { NumberAnimation { duration: 200 } }
     Component.onCompleted: appear = 1
@@ -43,7 +43,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: tile.isScreen ? "#16171a" : "#2b2d31"
+            color: tile.isScreen ? "#16171a" : Settings.appearance.tileColor
         }
 
         Avatar {
@@ -69,7 +69,7 @@ Item {
 
         Rectangle {
             id: namePill
-            visible: Overlay.showNames
+            visible: Settings.appearance.showNames
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.margins: 8
@@ -84,7 +84,7 @@ Item {
                 width: parent.width - 16
                 text: tile.isScreen ? qsTr("%1 · screen").arg(tile.displayName) : tile.displayName
                 color: "white"
-                font.pixelSize: 12
+                font.pixelSize: Settings.appearance.nameSize
                 elide: Text.ElideRight
             }
         }
@@ -94,7 +94,7 @@ Item {
             anchors.right: parent.right
             anchors.margins: 8
             spacing: 4
-            visible: !tile.isScreen
+            visible: !tile.isScreen && Settings.appearance.showStatusIcons
             StatusBadge { visible: tile.muted && !tile.deafened }
             StatusBadge { visible: tile.deafened; headphones: true }
         }
@@ -116,10 +116,10 @@ Item {
         anchors.fill: parent
         radius: tile.cornerRadius
         color: "transparent"
-        border.width: 3
-        border.color: "#23a55a"
+        border.width: Settings.appearance.speakingBorderWidth
+        border.color: Settings.appearance.speakingColor
         opacity: tile.speaking ? 1 : 0
-        visible: opacity > 0
+        visible: opacity > 0 && border.width > 0
         Behavior on opacity { NumberAnimation { duration: 180 } }
     }
 }

@@ -34,8 +34,6 @@ public:
         bool selfTest = false;
         /// Forward the agent's statistics and detail messages to the log.
         bool verbose = false;
-        /// Keep Discord receiving video while its window is hidden.
-        bool keepVideoWhileHidden = true;
     };
 
     explicit InjectedDiscordSource(Options options, QObject *parent = nullptr);

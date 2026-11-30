@@ -1,7 +1,8 @@
 #pragma once
 
 #include "app/OverlayController.h"
-#include "core/Settings.h"
+#include "core/CallState.h"
+#include "settings/Settings.h"
 #include "discord/DiscordSource.h"
 #include "discord/injected/InjectedDiscordSource.h"
 #include "video/FrameRouter.h"
@@ -30,9 +31,11 @@ public:
         int mockParticipants = 5;
         bool startInEditMode = false;
         InjectedDiscordSource::Options discord;
+        /// Config file to use; empty means Settings::defaultFilePath().
+        QString configPath;
     };
 
-    Application(Settings settings, Options options, QObject *parent = nullptr);
+    explicit Application(Options options, QObject *parent = nullptr);
     ~Application() override;
 
     /// Creates the window and starts the source. Returns false if the
@@ -41,13 +44,19 @@ public:
 
 private:
     std::unique_ptr<DiscordSource> createSource() const;
-    void applySettings();
     void setupTrayIcon();
     void onCallStateChanged(const CallState &state);
     void onSourceStatusChanged(DiscordSource::Status status, const QString &text);
 
-    Settings m_settings;
+    // Each applies one aspect of the settings to the running program and is
+    // called at start-up and whenever a setting it depends on changes.
+    void applyPlacement();
+    void applyCaptureOptions();
+    void applyTiles();
+
     Options m_options;
+    Settings m_settings;
+    CallState m_call; ///< The call as the source reported it, unfiltered.
 
     QQmlEngine m_engine;
     FrameRouter m_frameRouter;

@@ -326,7 +326,7 @@ void InjectedDiscordSource::sendConfiguration()
         {"quality"_L1, capture.quality},
         {"includeSelf"_L1, capture.includeSelf},
         {"includeScreens"_L1, capture.includeScreens},
-        {"keepVideoWhileHidden"_L1, m_sourceOptions.keepVideoWhileHidden},
+        {"keepVideoWhileHidden"_L1, capture.keepVideoWhileHidden},
         {"verbose"_L1, m_sourceOptions.verbose},
         {"selfTest"_L1, m_sourceOptions.selfTest},
     };

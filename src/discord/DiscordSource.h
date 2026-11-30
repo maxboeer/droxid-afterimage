@@ -16,6 +16,8 @@ struct CaptureOptions {
     double quality = 0.75; ///< 0..1, meaning depends on the codec in use.
     bool includeSelf = true; ///< Capture the local user's own camera too.
     bool includeScreens = true; ///< Capture "Go Live" screen shares.
+    /// Keep Discord receiving video while its own window is hidden.
+    bool keepVideoWhileHidden = true;
 
     bool operator==(const CaptureOptions &) const = default;
 };

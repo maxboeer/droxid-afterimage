@@ -1,6 +1,5 @@
 #include "app/Application.h"
 #include "app/SetupCommand.h"
-#include "core/Settings.h"
 #include "overlay/OverlayWindowFactory.h"
 
 #include <QApplication>
@@ -58,10 +57,9 @@ int main(int argc, char **argv)
         {u"debug-port"_s, u"Connect to Discord's DevTools on this port instead of detecting it."_s, u"port"_s},
         {u"self-test"_s, u"Show a generated test video from inside Discord instead of the real call."_s},
         {u"verbose"_s, u"Log capture statistics and details."_s},
-        {u"no-background-video"_s, u"Do not keep Discord receiving video while its window is hidden."_s},
+        {u"config"_s, u"Use this settings file instead of the default one."_s, u"file"_s},
         {u"list-screens"_s, u"Print the names of the connected screens and exit."_s},
     });
-    dov::Settings::addCommandLineOptions(parser);
     parser.process(app);
 
     if (parser.isSet(u"list-screens"_s)) {
@@ -80,9 +78,6 @@ int main(int argc, char **argv)
     if (parser.isSet(u"remove-setup"_s))
         return dov::SetupCommand::remove();
 
-    dov::Settings settings = dov::Settings::load();
-    settings.applyCommandLine(parser);
-
     dov::Application::Options options;
     options.sourceName = parser.value(u"source"_s);
     options.mockParticipants = parser.value(u"mock-participants"_s).toInt();
@@ -91,13 +86,13 @@ int main(int argc, char **argv)
         options.discord.debugPort = parser.value(u"debug-port"_s).toUShort();
     options.discord.selfTest = parser.isSet(u"self-test"_s);
     options.discord.verbose = parser.isSet(u"verbose"_s);
-    options.discord.keepVideoWhileHidden = !parser.isSet(u"no-background-video"_s);
+    options.configPath = parser.value(u"config"_s);
 
     // There is no window to close, so make Ctrl+C and `kill` shut down cleanly.
     std::signal(SIGINT, [](int) { QCoreApplication::quit(); });
     std::signal(SIGTERM, [](int) { QCoreApplication::quit(); });
 
-    dov::Application application(std::move(settings), std::move(options));
+    dov::Application application(std::move(options));
     if (!application.start())
         return 2;
     return QApplication::exec();
