@@ -49,13 +49,22 @@ public:
     void setOverlayEnabled(bool enabled);
     bool isOverlayEnabled() const { return m_enabled; }
 
-    /// Interactive windows accept pointer input (used for rearranging the
-    /// overlay); non-interactive ones are click-through. Default: false.
+    /// Interactive windows accept pointer and keyboard input (used for
+    /// rearranging the overlay); non-interactive ones are click-through.
+    /// An interactive window ignores the placement and is put at the screen's
+    /// top-left corner instead: the scene is expected to make itself as large
+    /// as the screen (screenSize()) then, so things can be dragged anywhere.
+    /// Default: false.
     void setInteractive(bool interactive);
     bool isInteractive() const { return m_interactive; }
 
+    /// Logical size of the screen the overlay is (or will be) shown on.
+    QSize screenSize() const;
+
 Q_SIGNALS:
     void interactiveChanged(bool interactive);
+    /// The target screen or its size changed.
+    void screenSizeChanged();
 
 protected:
     explicit OverlayWindow(QQmlEngine *engine);
@@ -69,7 +78,8 @@ protected:
 
     /// Switches between click-through and input-accepting. The default toggles
     /// Qt::WindowTransparentForInput, which both the Wayland and the X11
-    /// platform plugins translate into an empty input region.
+    /// platform plugins translate into an empty input region, and whether the
+    /// window may take keyboard focus.
     virtual void applyInteractive(bool interactive);
 
     /// The screen named by the placement, falling back to the primary screen.

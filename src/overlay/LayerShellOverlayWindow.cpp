@@ -27,6 +27,17 @@ void LayerShellOverlayWindow::platformSetup()
     layer->setExclusiveZone(-1);
 }
 
+void LayerShellOverlayWindow::applyInteractive(bool interactive)
+{
+    // A layer surface only ever receives key presses if it asks for them.
+    // "On demand" gives it the keyboard when the user clicks it, like a
+    // normal window, without locking every other window out.
+    LayerShellQt::Window::get(this)->setKeyboardInteractivity(
+        interactive ? LayerShellQt::Window::KeyboardInteractivityOnDemand
+                    : LayerShellQt::Window::KeyboardInteractivityNone);
+    OverlayWindow::applyInteractive(interactive);
+}
+
 void LayerShellOverlayWindow::applyPlacement(const OverlayPlacement &placement, const QSize &size)
 {
     using Layer = LayerShellQt::Window;

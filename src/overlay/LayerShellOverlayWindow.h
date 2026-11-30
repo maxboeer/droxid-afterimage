@@ -22,6 +22,7 @@ public:
 protected:
     void platformSetup() override;
     void applyPlacement(const OverlayPlacement &placement, const QSize &size) override;
+    void applyInteractive(bool interactive) override;
 };
 
 } // namespace dov

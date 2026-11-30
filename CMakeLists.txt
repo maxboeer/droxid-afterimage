@@ -83,6 +83,8 @@ qt_add_qml_module(dov
     DEPENDENCIES QtQuick QtMultimedia
     QML_FILES
         src/ui/qml/Main.qml
+        src/ui/qml/EditChrome.qml
+        src/ui/qml/EditButton.qml
         src/ui/qml/Tile.qml
         src/ui/qml/VideoLayer.qml
         src/ui/qml/Avatar.qml
@@ -159,4 +161,5 @@ if(BUILD_TESTING)
     dov_add_test(tst_framedecodepipeline)
     dov_add_test(tst_settings)
     dov_add_test(tst_autostart)
+    dov_add_test(tst_editmode)
 endif()

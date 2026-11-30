@@ -37,6 +37,14 @@ void OverlayController::setEditMode(bool edit)
     Q_EMIT editModeChanged(edit);
 }
 
+void OverlayController::setEditArea(const QSize &area)
+{
+    if (m_editArea == area)
+        return;
+    m_editArea = area;
+    Q_EMIT editAreaChanged();
+}
+
 void OverlayController::setStatusText(const QString &text)
 {
     if (m_statusText == text)

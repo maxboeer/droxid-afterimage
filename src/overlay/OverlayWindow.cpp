@@ -42,8 +42,21 @@ void OverlayWindow::initialize(const QUrl &sceneUrl)
 
     connect(rootObject(), &QQuickItem::widthChanged, this, &OverlayWindow::sceneSizeChanged);
     connect(rootObject(), &QQuickItem::heightChanged, this, &OverlayWindow::sceneSizeChanged);
-    connect(qGuiApp, &QGuiApplication::screenAdded, this, &OverlayWindow::updateMapping);
-    connect(qGuiApp, &QGuiApplication::screenRemoved, this, &OverlayWindow::updateMapping);
+    // Screens come, go and change resolution while the overlay runs.
+    const auto screensChanged = [this] {
+        Q_EMIT screenSizeChanged();
+        updateMapping();
+    };
+    const auto watch = [this, screensChanged](QScreen *screen) {
+        connect(screen, &QScreen::geometryChanged, this, screensChanged);
+        screensChanged();
+    };
+    const auto screens = QGuiApplication::screens();
+    for (QScreen *screen : screens)
+        connect(screen, &QScreen::geometryChanged, this, screensChanged);
+    connect(qGuiApp, &QGuiApplication::screenAdded, this, watch);
+    connect(qGuiApp, &QGuiApplication::screenRemoved, this, screensChanged);
+    connect(qGuiApp, &QGuiApplication::primaryScreenChanged, this, screensChanged);
 
     qCInfo(lcOverlay) << "overlay window backend:" << backendName();
     updateMapping();
@@ -53,7 +66,10 @@ void OverlayWindow::setPlacement(const OverlayPlacement &placement)
 {
     if (m_placement == placement)
         return;
+    const bool screenChanged = m_placement.screenName != placement.screenName;
     m_placement = placement;
+    if (screenChanged)
+        Q_EMIT screenSizeChanged();
     if (m_initialized)
         updateMapping();
 }
@@ -72,8 +88,10 @@ void OverlayWindow::setInteractive(bool interactive)
     if (m_interactive == interactive)
         return;
     m_interactive = interactive;
-    if (m_initialized)
+    if (m_initialized) {
         applyInteractive(interactive);
+        updateMapping(); // the effective placement depends on the mode
+    }
     Q_EMIT interactiveChanged(interactive);
 }
 
@@ -84,6 +102,7 @@ void OverlayWindow::applyInteractive(bool interactive)
     // freshly created native window that has not been sent one yet.
     setFlag(Qt::WindowTransparentForInput, interactive);
     setFlag(Qt::WindowTransparentForInput, !interactive);
+    setFlag(Qt::WindowDoesNotAcceptFocus, !interactive);
     // On Wayland the new input region is double-buffered state that only takes
     // effect with the next wl_surface.commit. A static scene never renders
     // again by itself, so without this the old region would stay in force.
@@ -100,6 +119,12 @@ QScreen *OverlayWindow::targetScreen() const
         }
     }
     return QGuiApplication::primaryScreen();
+}
+
+QSize OverlayWindow::screenSize() const
+{
+    const QScreen *screen = targetScreen();
+    return screen ? screen->size() : QSize();
 }
 
 void OverlayWindow::sceneSizeChanged()
@@ -128,7 +153,12 @@ void OverlayWindow::updateMapping()
         setScreen(wanted);
     }
 
-    applyPlacement(m_placement, sceneSize);
+    OverlayPlacement effective = m_placement;
+    if (m_interactive) {
+        effective.corner = Qt::TopLeftCorner;
+        effective.margin = QPoint(0, 0);
+    }
+    applyPlacement(effective, sceneSize);
     if (!isVisible()) {
         show();
         // hide() destroys the native window and show() creates a new one,

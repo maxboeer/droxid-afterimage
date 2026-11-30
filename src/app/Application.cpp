@@ -106,6 +106,11 @@ bool Application::start()
     connect(&m_controller, &OverlayController::editModeChanged, m_window.get(), &OverlayWindow::setInteractive);
     connect(&m_controller, &OverlayController::editModeChanged, this, &Application::applyTiles);
 
+    // In edit mode the scene fills the screen; it has to know how large that is.
+    const auto updateEditArea = [this] { m_controller.setEditArea(m_window->screenSize()); };
+    connect(m_window.get(), &OverlayWindow::screenSizeChanged, this, updateEditArea);
+    updateEditArea();
+
     connect(&m_app, &AppController::settingsRequested, &m_settingsWindow, &SettingsWindow::show);
     connect(&m_settingsWindow, &SettingsWindow::openChanged, &m_app, &AppController::setSettingsOpen);
     connect(&m_app, &AppController::settingsOpenChanged, this, &Application::applyTiles);
@@ -195,10 +200,11 @@ void Application::setupTrayIcon()
     m_showAction->setChecked(true);
     connect(m_showAction, &QAction::toggled, this, [this](bool on) { m_window->setOverlayEnabled(on); });
 
-    m_editAction = m_trayMenu->addAction(tr("Let the overlay take mouse input"));
+    m_editAction = m_trayMenu->addAction(QIcon::fromTheme(u"transform-move"_s), tr("Move and resize…"));
     m_editAction->setCheckable(true);
     m_editAction->setChecked(m_controller.editMode());
     connect(m_editAction, &QAction::toggled, &m_controller, &OverlayController::setEditMode);
+    connect(&m_controller, &OverlayController::editModeChanged, m_editAction, &QAction::setChecked);
 
     m_trayMenu->addSeparator();
     connect(m_trayMenu->addAction(QIcon::fromTheme(u"configure"_s), tr("Settings…")), &QAction::triggered, &m_app,

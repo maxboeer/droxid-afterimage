@@ -2,7 +2,12 @@
 
 #include "settings/SettingsGroup.h"
 
+#include <QPointF>
+#include <QRectF>
+#include <QSizeF>
+
 #include <algorithm>
+#include <cmath>
 
 namespace dov {
 
@@ -58,6 +63,29 @@ public:
 
     int spacing() const { return m_spacing; }
     void setSpacing(int spacing) { assign(m_spacing, std::clamp(spacing, 0, 64)); }
+
+    /// Where the top-left of an overlay of @p size lies on a screen of
+    /// @p screen size with the current corner and margins.
+    Q_INVOKABLE QPointF originFor(const QSizeF &size, const QSizeF &screen) const
+    {
+        const bool left = m_corner == Corner::TopLeft || m_corner == Corner::BottomLeft;
+        const bool top = m_corner == Corner::TopLeft || m_corner == Corner::TopRight;
+        const double x = left ? m_marginX : screen.width() - m_marginX - size.width();
+        const double y = top ? m_marginY : screen.height() - m_marginY - size.height();
+        return {std::clamp(x, 0.0, std::max(0.0, screen.width() - size.width())),
+                std::clamp(y, 0.0, std::max(0.0, screen.height() - size.height()))};
+    }
+
+    /// The inverse: adopts the corner nearest to @p rect and the margins that
+    /// put the overlay exactly there. Used after dragging the overlay around.
+    Q_INVOKABLE void placeAt(const QRectF &rect, const QSizeF &screen)
+    {
+        const bool left = rect.center().x() < screen.width() / 2;
+        const bool top = rect.center().y() < screen.height() / 2;
+        setCorner(top ? (left ? Corner::TopLeft : Corner::TopRight) : (left ? Corner::BottomLeft : Corner::BottomRight));
+        setMarginX(int(std::lround(left ? rect.left() : screen.width() - rect.right())));
+        setMarginY(int(std::lround(top ? rect.top() : screen.height() - rect.bottom())));
+    }
 
 private:
     QString m_screenName;
