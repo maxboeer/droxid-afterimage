@@ -69,14 +69,15 @@ Item {
         }
 
         Rectangle {
-            id: namePill
+            id: nameBackground
             visible: Settings.appearance.showNames
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.margins: 8
             width: Math.min(nameText.implicitWidth + 16, parent.width - 16)
             height: nameText.implicitHeight + 6
-            radius: height / 2
+            // A rounded rectangle, not a capsule; scales with the name size.
+            radius: Math.round(height / 5)
             color: "#99000000"
 
             Text {
