@@ -39,10 +39,7 @@ SettingsWindow::SettingsWindow(QQmlEngine *engine, QObject *parent)
 {
 }
 
-SettingsWindow::~SettingsWindow()
-{
-    delete m_window;
-}
+SettingsWindow::~SettingsWindow() = default;
 
 bool SettingsWindow::isOpen() const
 {
@@ -56,16 +53,19 @@ void SettingsWindow::show()
         Q_UNUSED(styleSelected)
         QQmlComponent component(m_engine);
         component.loadFromModule("DiscordOverlay", "SettingsWindow");
-        m_window = qobject_cast<QQuickWindow *>(component.create());
-        if (!m_window) {
+        std::unique_ptr<QObject> root(component.create());
+        if (!qobject_cast<QQuickWindow *>(root.get())) {
             qCWarning(lcApp).noquote() << "the settings window could not be created:" << component.errorString();
             return;
         }
-        connect(m_window, &QQuickWindow::visibleChanged, this, [this](bool visible) {
+        m_window.reset(static_cast<QQuickWindow *>(root.release()));
+        connect(m_window.get(), &QQuickWindow::visibleChanged, this, [this](bool visible) {
             Q_EMIT openChanged(visible);
-            // Closing destroys the window; reopening builds a fresh one.
+            // Closing destroys the window; reopening builds a fresh one. The
+            // window is in the middle of handling its own event here, so its
+            // deletion is deferred to the event loop.
             if (!visible && m_window)
-                m_window->deleteLater();
+                m_window.release()->deleteLater();
         });
     }
     m_window->show();

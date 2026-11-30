@@ -27,6 +27,9 @@ public:
     /// below. Returns false if no overlay is running.
     static bool send(const QString &command, const QString &instanceName = {});
 
+    /// The bus name an instance claims.
+    static QString serviceName(const QString &instanceName = {});
+
 public Q_SLOTS:
     Q_SCRIPTABLE void ToggleEdit() { Q_EMIT toggleEditRequested(); }
     Q_SCRIPTABLE void ToggleOverlay() { Q_EMIT toggleOverlayRequested(); }

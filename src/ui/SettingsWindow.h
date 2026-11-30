@@ -1,7 +1,8 @@
 #pragma once
 
 #include <QObject>
-#include <QPointer>
+
+#include <memory>
 
 class QQmlEngine;
 class QQuickWindow;
@@ -28,7 +29,7 @@ Q_SIGNALS:
 
 private:
     QQmlEngine *m_engine;
-    QPointer<QQuickWindow> m_window;
+    std::unique_ptr<QQuickWindow> m_window;
 };
 
 } // namespace dov

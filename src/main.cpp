@@ -1,6 +1,7 @@
 #include "app/Application.h"
 #include "app/RemoteControl.h"
 #include "app/SetupCommand.h"
+#include "app/UnixSignals.h"
 #include "overlay/OverlayWindowFactory.h"
 
 #include <QApplication>
@@ -8,8 +9,7 @@
 #include <QScreen>
 #include <QTextStream>
 
-#include <csignal>
-#include <cstring>
+#include <string_view>
 
 using namespace Qt::StringLiterals;
 
@@ -19,11 +19,15 @@ namespace {
 /// option has to be read before QApplication (and its parser) can exist.
 QString backendArgument(int argc, char **argv)
 {
+    constexpr std::string_view option = "--backend";
     for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--backend") == 0 && i + 1 < argc)
+        const std::string_view argument(argv[i]);
+        if (argument == option && i + 1 < argc)
             return QString::fromLocal8Bit(argv[i + 1]);
-        if (std::strncmp(argv[i], "--backend=", 10) == 0)
-            return QString::fromLocal8Bit(argv[i] + 10);
+        if (argument.starts_with(option) && argument.size() > option.size() && argument[option.size()] == '=') {
+            const std::string_view value = argument.substr(option.size() + 1);
+            return QString::fromLocal8Bit(value.data(), qsizetype(value.size()));
+        }
     }
     return qEnvironmentVariable("DISCORD_OVERLAY_BACKEND");
 }
@@ -40,7 +44,8 @@ int main(int argc, char **argv)
     QApplication::setApplicationDisplayName(u"Discord Overlay"_s);
     QApplication::setApplicationVersion(QStringLiteral(DOV_VERSION));
     QApplication::setDesktopFileName(u"discord-overlay"_s);
-    // The overlay window is unmapped whenever nobody is in a call.
+    // The overlay window is unmapped whenever there is nothing to show, so
+    // closing the last window must not end the program.
     QApplication::setQuitOnLastWindowClosed(false);
 
     QCommandLineParser parser;
@@ -51,8 +56,8 @@ int main(int argc, char **argv)
     parser.addOptions({
         {u"backend"_s, u"Overlay window technique: auto, layer-shell, x11, window."_s, u"name"_s, u"auto"_s},
         {u"source"_s, u"Where call data comes from: discord, mock."_s, u"name"_s, u"discord"_s},
-        {u"mock-participants"_s, u"Number of fake participants for --source mock."_s, u"count"_s, u"5"_s},
-        {u"edit"_s, u"Start with the overlay accepting mouse input."_s},
+        {u"mock-participants"_s, u"Number of fake participants (1 to 12) for --source mock."_s, u"count"_s, u"5"_s},
+        {u"edit"_s, u"Start in move-and-resize mode."_s},
         {u"settings"_s, u"Open the settings window (of the running overlay, if there is one)."_s},
         {u"toggle-edit"_s, u"Tell the running overlay to start or stop move-and-resize mode, then exit."_s},
         {u"toggle"_s, u"Tell the running overlay to show or hide itself, then exit."_s},
@@ -104,16 +109,23 @@ int main(int argc, char **argv)
     options.mockParticipants = parser.value(u"mock-participants"_s).toInt();
     options.startInEditMode = parser.isSet(u"edit"_s);
     options.openSettings = parser.isSet(u"settings"_s);
-    if (parser.isSet(u"debug-port"_s))
-        options.discord.debugPort = parser.value(u"debug-port"_s).toUShort();
+    if (parser.isSet(u"debug-port"_s)) {
+        bool ok = false;
+        const ushort port = parser.value(u"debug-port"_s).toUShort(&ok);
+        if (!ok || port == 0) {
+            QTextStream(stderr) << "--debug-port needs a port number between 1 and 65535.\n";
+            return 2;
+        }
+        options.discord.debugPort = port;
+    }
     options.discord.selfTest = parser.isSet(u"self-test"_s);
     options.discord.verbose = parser.isSet(u"verbose"_s);
     options.configPath = parser.value(u"config"_s);
     options.instanceName = instanceName;
 
     // There is no window to close, so make Ctrl+C and `kill` shut down cleanly.
-    std::signal(SIGINT, [](int) { QCoreApplication::quit(); });
-    std::signal(SIGTERM, [](int) { QCoreApplication::quit(); });
+    dov::UnixSignals signals;
+    QObject::connect(&signals, &dov::UnixSignals::terminationRequested, &app, &QCoreApplication::quit);
 
     dov::Application application(std::move(options));
     if (!application.start()) {

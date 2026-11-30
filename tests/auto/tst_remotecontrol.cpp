@@ -55,7 +55,7 @@ private Q_SLOTS:
 
         QDBusConnection other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, u"second"_s);
         QVERIFY(other.isConnected());
-        QVERIFY(!other.registerService(u"io.github.discordoverlay."_s + m_instance + u"b"_s));
+        QVERIFY(!other.registerService(RemoteControl::serviceName(m_instance + u"b"_s)));
         QDBusConnection::disconnectFromBus(u"second"_s);
     }
 };

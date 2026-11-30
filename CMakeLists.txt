@@ -30,6 +30,7 @@ qt_add_library(dov STATIC
     src/app/OverlayController.cpp    src/app/OverlayController.h
     src/app/RemoteControl.cpp        src/app/RemoteControl.h
     src/app/SetupCommand.cpp         src/app/SetupCommand.h
+    src/app/UnixSignals.cpp          src/app/UnixSignals.h
 
     src/core/CallState.h
 

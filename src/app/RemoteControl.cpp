@@ -16,8 +16,14 @@ const QString interfaceName = u"io.github.discordoverlay.Control"_s;
 QString serviceNameFor(const QString &instanceName)
 {
     QString name = u"io.github.discordoverlay"_s;
-    if (!instanceName.isEmpty())
-        name += u'.' + instanceName;
+    // Only characters that are valid in a D-Bus name element are kept.
+    QString suffix;
+    for (const QChar c : instanceName) {
+        if ((c >= u'a' && c <= u'z') || (c >= u'A' && c <= u'Z') || (c >= u'0' && c <= u'9') || c == u'_')
+            suffix += c;
+    }
+    if (!suffix.isEmpty())
+        name += u".i"_s + suffix; // an element must not start with a digit
     return name;
 }
 
@@ -27,6 +33,11 @@ RemoteControl::RemoteControl(const QString &instanceName, QObject *parent)
     : QObject(parent)
     , m_serviceName(serviceNameFor(instanceName))
 {
+}
+
+QString RemoteControl::serviceName(const QString &instanceName)
+{
+    return serviceNameFor(instanceName);
 }
 
 bool RemoteControl::registerInstance()
