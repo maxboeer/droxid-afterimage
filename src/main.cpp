@@ -1,4 +1,5 @@
 #include "app/Application.h"
+#include "app/RemoteControl.h"
 #include "app/SetupCommand.h"
 #include "overlay/OverlayWindowFactory.h"
 
@@ -52,7 +53,11 @@ int main(int argc, char **argv)
         {u"source"_s, u"Where call data comes from: discord, mock."_s, u"name"_s, u"discord"_s},
         {u"mock-participants"_s, u"Number of fake participants for --source mock."_s, u"count"_s, u"5"_s},
         {u"edit"_s, u"Start with the overlay accepting mouse input."_s},
-        {u"settings"_s, u"Open the settings window."_s},
+        {u"settings"_s, u"Open the settings window (of the running overlay, if there is one)."_s},
+        {u"toggle-edit"_s, u"Tell the running overlay to start or stop move-and-resize mode, then exit."_s},
+        {u"toggle"_s, u"Tell the running overlay to show or hide itself, then exit."_s},
+        {u"quit"_s, u"Tell the running overlay to quit, then exit."_s},
+        {u"instance"_s, u"Run or address a separate instance with this name (for development)."_s, u"name"_s},
         {u"setup"_s, u"Make Discord start with the DevTools port the overlay needs, then exit."_s},
         {u"remove-setup"_s, u"Undo --setup, then exit."_s},
         {u"debug-port"_s, u"Connect to Discord's DevTools on this port instead of detecting it."_s, u"port"_s},
@@ -79,6 +84,21 @@ int main(int argc, char **argv)
     if (parser.isSet(u"remove-setup"_s))
         return dov::SetupCommand::remove();
 
+    // Commands for an overlay that is already running.
+    const QString instanceName = parser.value(u"instance"_s);
+    const std::pair<QString, QString> remoteCommands[] = {
+        {u"toggle-edit"_s, u"ToggleEdit"_s}, {u"toggle"_s, u"ToggleOverlay"_s}, {u"quit"_s, u"Quit"_s}};
+    for (const auto &[option, command] : remoteCommands) {
+        if (!parser.isSet(option))
+            continue;
+        if (dov::RemoteControl::send(command, instanceName))
+            return 0;
+        QTextStream(stderr) << "Discord Overlay is not running.\n";
+        return 1;
+    }
+    if (parser.isSet(u"settings"_s) && dov::RemoteControl::send(u"ShowSettings"_s, instanceName))
+        return 0;
+
     dov::Application::Options options;
     options.sourceName = parser.value(u"source"_s);
     options.mockParticipants = parser.value(u"mock-participants"_s).toInt();
@@ -89,13 +109,16 @@ int main(int argc, char **argv)
     options.discord.selfTest = parser.isSet(u"self-test"_s);
     options.discord.verbose = parser.isSet(u"verbose"_s);
     options.configPath = parser.value(u"config"_s);
+    options.instanceName = instanceName;
 
     // There is no window to close, so make Ctrl+C and `kill` shut down cleanly.
     std::signal(SIGINT, [](int) { QCoreApplication::quit(); });
     std::signal(SIGTERM, [](int) { QCoreApplication::quit(); });
 
     dov::Application application(std::move(options));
-    if (!application.start())
+    if (!application.start()) {
+        QTextStream(stderr) << application.errorText() << '\n';
         return 2;
+    }
     return QApplication::exec();
 }

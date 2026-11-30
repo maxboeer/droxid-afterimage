@@ -2,8 +2,10 @@
 
 #include "app/AppController.h"
 #include "app/OverlayController.h"
+#include "app/RemoteControl.h"
 #include "core/CallState.h"
 #include "settings/Settings.h"
+#include "shortcuts/GlobalShortcuts.h"
 #include "ui/SettingsWindow.h"
 #include "discord/DiscordSource.h"
 #include "discord/injected/InjectedDiscordSource.h"
@@ -36,14 +38,18 @@ public:
         InjectedDiscordSource::Options discord;
         /// Config file to use; empty means Settings::defaultFilePath().
         QString configPath;
+        /// Runs as a separate, named instance next to the normal one.
+        QString instanceName;
     };
 
     explicit Application(Options options, QObject *parent = nullptr);
     ~Application() override;
 
-    /// Creates the window and starts the source. Returns false if the
+    /// Creates the window and starts the source. Returns false, with a
+    /// message in errorText(), if another overlay is already running or the
     /// requested source does not exist.
     bool start();
+    QString errorText() const { return m_errorText; }
 
 private:
     std::unique_ptr<DiscordSource> createSource() const;
@@ -56,6 +62,9 @@ private:
     void applyPlacement();
     void applyCaptureOptions();
     void applyTiles();
+    void applyShortcuts();
+
+    void setOverlayShown(bool shown);
 
     /// Whether stand-in tiles are shown because there is no call but the user
     /// is arranging or configuring the overlay and needs to see something.
@@ -70,6 +79,10 @@ private:
     OverlayController m_controller;
     AppController m_app;
     SettingsWindow m_settingsWindow;
+    RemoteControl m_remote;
+    std::unique_ptr<GlobalShortcuts> m_shortcuts;
+    QString m_errorText;
+    bool m_overlayShown = true;
     std::unique_ptr<OverlayWindow> m_window;
     std::unique_ptr<DiscordSource> m_source;
 

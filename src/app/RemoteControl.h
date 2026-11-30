@@ -1,0 +1,46 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+
+namespace dov {
+
+/// Lets other processes talk to the running overlay over the D-Bus session
+/// bus. It serves two purposes: only one overlay runs per session, and
+/// `discord-overlay --toggle-edit` (and friends) reach that instance, which
+/// gives every desktop a way to bind the overlay's actions to keys in its own
+/// shortcut settings.
+class RemoteControl : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "io.github.discordoverlay.Control")
+public:
+    /// @param instanceName distinguishes deliberately separate instances
+    ///        (development, tests); empty for the normal one.
+    explicit RemoteControl(const QString &instanceName = {}, QObject *parent = nullptr);
+
+    /// Claims the bus name and exports this object. Returns false if another
+    /// overlay already owns the name (or there is no session bus).
+    bool registerInstance();
+
+    /// Asks the running overlay to perform @p command, one of the slot names
+    /// below. Returns false if no overlay is running.
+    static bool send(const QString &command, const QString &instanceName = {});
+
+public Q_SLOTS:
+    Q_SCRIPTABLE void ToggleEdit() { Q_EMIT toggleEditRequested(); }
+    Q_SCRIPTABLE void ToggleOverlay() { Q_EMIT toggleOverlayRequested(); }
+    Q_SCRIPTABLE void ShowSettings() { Q_EMIT settingsRequested(); }
+    Q_SCRIPTABLE void Quit() { Q_EMIT quitRequested(); }
+
+Q_SIGNALS:
+    void toggleEditRequested();
+    void toggleOverlayRequested();
+    void settingsRequested();
+    void quitRequested();
+
+private:
+    QString m_serviceName;
+};
+
+} // namespace dov

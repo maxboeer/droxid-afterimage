@@ -43,6 +43,9 @@ OverlayPlacement placementOf(const LayoutSettings &layout)
     return placement;
 }
 
+const QString editLayoutAction = u"edit-layout"_s;
+const QString toggleOverlayAction = u"toggle-overlay"_s;
+
 /// Stand-in participants shown while arranging or configuring the overlay
 /// outside a call, so there is something to look at.
 CallState previewCall()
@@ -72,6 +75,7 @@ Application::Application(Options options, QObject *parent)
     , m_controller(nullptr)
     , m_app(nullptr)
     , m_settingsWindow(&m_engine)
+    , m_remote(m_options.instanceName)
 {
 }
 
@@ -83,9 +87,13 @@ Application::~Application()
 
 bool Application::start()
 {
+    if (!m_remote.registerInstance()) {
+        m_errorText = tr("Discord Overlay is already running. Use its tray icon, or \"discord-overlay --settings\".");
+        return false;
+    }
     m_source = createSource();
     if (!m_source) {
-        qCCritical(lcApp) << "unknown source:" << m_options.sourceName;
+        m_errorText = tr("Unknown source \"%1\".").arg(m_options.sourceName);
         return false;
     }
 
@@ -111,6 +119,35 @@ bool Application::start()
     connect(m_window.get(), &OverlayWindow::screenSizeChanged, this, updateEditArea);
     updateEditArea();
 
+    connect(&m_remote, &RemoteControl::toggleEditRequested, &m_controller, &OverlayController::toggleEditMode);
+    connect(&m_remote, &RemoteControl::toggleOverlayRequested, this, [this] { setOverlayShown(!m_overlayShown); });
+    connect(&m_remote, &RemoteControl::settingsRequested, &m_app, &AppController::openSettings);
+    connect(&m_remote, &RemoteControl::quitRequested, qApp, &QCoreApplication::quit, Qt::QueuedConnection);
+
+    m_shortcuts = GlobalShortcuts::create();
+    m_app.setGlobalShortcutsAvailable(m_shortcuts != nullptr);
+    if (m_shortcuts) {
+        qCInfo(lcApp).noquote() << "global shortcuts through" << m_shortcuts->backendName();
+        connect(m_shortcuts.get(), &GlobalShortcuts::activated, this, [this](const QString &action) {
+            if (action == editLayoutAction)
+                m_controller.toggleEditMode();
+            else if (action == toggleOverlayAction)
+                setOverlayShown(!m_overlayShown);
+        });
+        // Keep the settings in step when the user rebinds a shortcut in the
+        // desktop's own shortcut settings.
+        connect(m_shortcuts.get(), &GlobalShortcuts::shortcutChangedExternally, this,
+                [this](const QString &action, const QKeySequence &sequence) {
+                    const QString text = sequence.toString(QKeySequence::PortableText);
+                    if (action == editLayoutAction)
+                        m_settings.shortcuts()->setEditLayout(text);
+                    else if (action == toggleOverlayAction)
+                        m_settings.shortcuts()->setToggleOverlay(text);
+                });
+        connect(m_settings.shortcuts(), &SettingsGroup::changed, this, &Application::applyShortcuts);
+        applyShortcuts();
+    }
+
     connect(&m_app, &AppController::settingsRequested, &m_settingsWindow, &SettingsWindow::show);
     connect(&m_settingsWindow, &SettingsWindow::openChanged, &m_app, &AppController::setSettingsOpen);
     connect(&m_app, &AppController::settingsOpenChanged, this, &Application::applyTiles);
@@ -121,7 +158,7 @@ bool Application::start()
 
     setupTrayIcon();
 
-    m_window->setOverlayEnabled(true);
+    m_window->setOverlayEnabled(m_overlayShown);
     m_source->start();
     if (m_options.openSettings)
         m_app.openSettings();
@@ -163,6 +200,23 @@ void Application::applyCaptureOptions()
     m_source->setCaptureOptions(capture);
 }
 
+void Application::applyShortcuts()
+{
+    const auto sequence = [](const QString &portable) { return QKeySequence(portable, QKeySequence::PortableText); };
+    m_shortcuts->setShortcut(editLayoutAction, tr("Move and resize the overlay"),
+                             sequence(m_settings.shortcuts()->editLayout()));
+    m_shortcuts->setShortcut(toggleOverlayAction, tr("Show or hide the overlay"),
+                             sequence(m_settings.shortcuts()->toggleOverlay()));
+}
+
+void Application::setOverlayShown(bool shown)
+{
+    m_overlayShown = shown;
+    m_window->setOverlayEnabled(shown);
+    if (m_showAction)
+        m_showAction->setChecked(shown);
+}
+
 void Application::applyTiles()
 {
     const ParticipantSettings &participants = *m_settings.participants();
@@ -198,7 +252,7 @@ void Application::setupTrayIcon()
     m_showAction = m_trayMenu->addAction(tr("Show overlay"));
     m_showAction->setCheckable(true);
     m_showAction->setChecked(true);
-    connect(m_showAction, &QAction::toggled, this, [this](bool on) { m_window->setOverlayEnabled(on); });
+    connect(m_showAction, &QAction::toggled, this, &Application::setOverlayShown);
 
     m_editAction = m_trayMenu->addAction(QIcon::fromTheme(u"transform-move"_s), tr("Move and resize…"));
     m_editAction->setCheckable(true);

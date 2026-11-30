@@ -28,6 +28,7 @@ qt_add_library(dov STATIC
     src/app/Application.cpp          src/app/Application.h
     src/app/Autostart.cpp            src/app/Autostart.h
     src/app/OverlayController.cpp    src/app/OverlayController.h
+    src/app/RemoteControl.cpp        src/app/RemoteControl.h
     src/app/SetupCommand.cpp         src/app/SetupCommand.h
 
     src/core/CallState.h
@@ -59,6 +60,8 @@ qt_add_library(dov STATIC
     src/overlay/X11OverlayWindow.cpp       src/overlay/X11OverlayWindow.h
     src/overlay/WaylandGlobals.cpp         src/overlay/WaylandGlobals.h
 
+    src/shortcuts/GlobalShortcuts.cpp src/shortcuts/GlobalShortcuts.h
+
     src/ui/SettingsWindow.cpp        src/ui/SettingsWindow.h
     src/ui/TileModel.cpp             src/ui/TileModel.h
     src/ui/VideoFeed.cpp             src/ui/VideoFeed.h
@@ -69,6 +72,12 @@ if(LayerShellQt_FOUND)
         src/overlay/LayerShellOverlayWindow.cpp src/overlay/LayerShellOverlayWindow.h)
     target_compile_definitions(dov PRIVATE DOV_HAVE_LAYERSHELL=1)
     target_link_libraries(dov PRIVATE LayerShellQt::Interface)
+endif()
+if(KF6GlobalAccel_FOUND)
+    target_sources(dov PRIVATE
+        src/shortcuts/KdeGlobalShortcuts.cpp src/shortcuts/KdeGlobalShortcuts.h)
+    target_compile_definitions(dov PRIVATE DOV_HAVE_KGLOBALACCEL=1)
+    target_link_libraries(dov PRIVATE KF6::GlobalAccel)
 endif()
 if(TARGET PkgConfig::WaylandClient)
     target_compile_definitions(dov PRIVATE DOV_HAVE_WAYLAND_CLIENT=1)
@@ -162,4 +171,5 @@ if(BUILD_TESTING)
     dov_add_test(tst_settings)
     dov_add_test(tst_autostart)
     dov_add_test(tst_editmode)
+    dov_add_test(tst_remotecontrol)
 endif()
