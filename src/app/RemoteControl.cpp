@@ -44,12 +44,16 @@ QString RemoteControl::serviceName(const QString &instanceName)
     return serviceNameFor(instanceName);
 }
 
-bool RemoteControl::registerInstance()
+RemoteControl::Registration RemoteControl::registerInstance()
 {
     QDBusConnection bus = QDBusConnection::sessionBus();
-    if (!bus.isConnected() || !bus.registerService(m_serviceName))
-        return false;
-    return bus.registerObject(objectPath, this, QDBusConnection::ExportScriptableSlots);
+    if (!bus.isConnected())
+        return Registration::Unavailable;
+    if (!bus.registerService(m_serviceName))
+        return Registration::AlreadyRunning;
+    if (!bus.registerObject(objectPath, this, QDBusConnection::ExportScriptableSlots))
+        return Registration::Unavailable;
+    return Registration::Registered;
 }
 
 bool RemoteControl::send(const QString &command, const QString &instanceName)

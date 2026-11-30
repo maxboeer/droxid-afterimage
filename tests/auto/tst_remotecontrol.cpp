@@ -29,7 +29,7 @@ private Q_SLOTS:
         QVERIFY(!RemoteControl::send(u"ToggleEdit"_s, m_instance));
 
         RemoteControl instance(m_instance);
-        QVERIFY(instance.registerInstance());
+        QCOMPARE(instance.registerInstance(), RemoteControl::Registration::Registered);
         QSignalSpy edit(&instance, &RemoteControl::toggleEditRequested);
         QSignalSpy overlay(&instance, &RemoteControl::toggleOverlayRequested);
         QSignalSpy settings(&instance, &RemoteControl::settingsRequested);
@@ -52,7 +52,7 @@ private Q_SLOTS:
     {
         // A second process is simulated by a second private bus connection.
         RemoteControl first(m_instance + u"b"_s);
-        QVERIFY(first.registerInstance());
+        QCOMPARE(first.registerInstance(), RemoteControl::Registration::Registered);
 
         QDBusConnection other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, u"second"_s);
         QVERIFY(other.isConnected());

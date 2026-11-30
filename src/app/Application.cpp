@@ -89,10 +89,18 @@ Application::~Application()
 
 bool Application::start()
 {
-    if (!m_remote.registerInstance()) {
+    switch (m_remote.registerInstance()) {
+    case RemoteControl::Registration::Registered:
+        break;
+    case RemoteControl::Registration::AlreadyRunning:
         m_errorText = tr("Discord Overlay is already running. Use its tray icon, or \"%1 --settings\".")
                           .arg(appinfo::launchCommand());
         return false;
+    case RemoteControl::Registration::Unavailable:
+        // Still usable through the tray icon; only the commands for a running
+        // overlay and the single-instance check are lost.
+        qCWarning(lcApp) << "no D-Bus session bus: commands such as --toggle-edit will not reach this overlay";
+        break;
     }
     m_source = createSource();
     if (!m_source) {

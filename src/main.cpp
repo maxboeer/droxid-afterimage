@@ -12,6 +12,8 @@
 #include <QScreen>
 #include <QTextStream>
 
+#include <algorithm>
+#include <memory>
 #include <span>
 #include <string_view>
 
@@ -37,22 +39,41 @@ QString backendArgument(int argc, char **argv)
     return qEnvironmentVariable("DISCORD_OVERLAY_BACKEND");
 }
 
+/// True if the command line only asks for something that needs no window
+/// system: help, the version, the Discord setup, or a message to the running
+/// overlay. Those must also work from a console or a script without a
+/// display, where constructing a QApplication would abort.
+bool worksWithoutDisplay(int argc, char **argv)
+{
+    constexpr std::string_view options[] = {"-h",      "--help",         "--help-all",    "-v",       "--version",
+                                            "--setup", "--remove-setup", "--toggle-edit", "--toggle", "--quit"};
+    const std::span<char *> arguments(argv, std::size_t(argc));
+    return std::any_of(arguments.begin() + 1, arguments.end(), [&options](const char *argument) {
+        return std::find(std::begin(options), std::end(options), std::string_view(argument)) != std::end(options);
+    });
+}
+
 } // namespace
 
 int main(int argc, char **argv)
 {
     using dov::OverlayWindowFactory;
-    OverlayWindowFactory::prepareEnvironment(OverlayWindowFactory::backendFromName(backendArgument(argc, argv)));
 
-    QApplication app(argc, argv);
-    QApplication::setApplicationName(u"discord-overlay"_s);
-    QApplication::setApplicationDisplayName(u"Discord Overlay"_s);
-    QApplication::setApplicationVersion(QStringLiteral(DOV_VERSION));
-    QApplication::setDesktopFileName(dov::appinfo::id());
-    QApplication::setWindowIcon(QIcon::fromTheme(dov::appinfo::id(), QIcon(u":/discord-overlay/icon.svg"_s)));
-    // The overlay window is unmapped whenever there is nothing to show, so
-    // closing the last window must not end the program.
-    QApplication::setQuitOnLastWindowClosed(false);
+    std::unique_ptr<QCoreApplication> app;
+    if (worksWithoutDisplay(argc, argv)) {
+        app = std::make_unique<QCoreApplication>(argc, argv);
+    } else {
+        OverlayWindowFactory::prepareEnvironment(OverlayWindowFactory::backendFromName(backendArgument(argc, argv)));
+        app = std::make_unique<QApplication>(argc, argv);
+        QApplication::setApplicationDisplayName(u"Discord Overlay"_s);
+        QApplication::setDesktopFileName(dov::appinfo::id());
+        QApplication::setWindowIcon(QIcon::fromTheme(dov::appinfo::id(), QIcon(u":/discord-overlay/icon.svg"_s)));
+        // The overlay window is unmapped whenever there is nothing to show,
+        // so closing the last window must not end the program.
+        QApplication::setQuitOnLastWindowClosed(false);
+    }
+    QCoreApplication::setApplicationName(u"discord-overlay"_s);
+    QCoreApplication::setApplicationVersion(QStringLiteral(DOV_VERSION));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(
@@ -77,7 +98,7 @@ int main(int argc, char **argv)
         {u"config"_s, u"Use this settings file instead of the default one."_s, u"file"_s},
         {u"list-screens"_s, u"Print the names of the connected screens and exit."_s},
     });
-    parser.process(app);
+    parser.process(*app);
 
     if (parser.isSet(u"list-screens"_s)) {
         QTextStream out(stdout);
@@ -131,12 +152,12 @@ int main(int argc, char **argv)
 
     // There is no window to close, so make Ctrl+C and `kill` shut down cleanly.
     dov::UnixSignals signals;
-    QObject::connect(&signals, &dov::UnixSignals::terminationRequested, &app, &QCoreApplication::quit);
+    QObject::connect(&signals, &dov::UnixSignals::terminationRequested, app.get(), &QCoreApplication::quit);
 
     dov::Application application(std::move(options));
     if (!application.start()) {
         QTextStream(stderr) << application.errorText() << '\n';
         return 2;
     }
-    return QApplication::exec();
+    return QCoreApplication::exec();
 }

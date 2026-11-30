@@ -120,7 +120,8 @@ SettingsPage {
         onAccepted: Settings.resetAll()
 
         Label {
-            width: parent.width
+            // Not parent.width: the content item sizes itself from this label.
+            width: confirm.availableWidth
             wrapMode: Text.WordWrap
             text: qsTr("All overlay settings return to their default values. This cannot be undone.")
         }

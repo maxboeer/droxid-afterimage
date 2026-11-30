@@ -20,9 +20,14 @@ public:
     ///        (development, tests); empty for the normal one.
     explicit RemoteControl(const QString &instanceName = {}, QObject *parent = nullptr);
 
-    /// Claims the bus name and exports this object. Returns false if another
-    /// overlay already owns the name (or there is no session bus).
-    bool registerInstance();
+    enum class Registration {
+        Registered, ///< This is now the instance other processes reach.
+        AlreadyRunning, ///< Another overlay owns the name.
+        Unavailable, ///< There is no session bus; remote commands will not work.
+    };
+
+    /// Claims the bus name and exports this object.
+    Registration registerInstance();
 
     /// Asks the running overlay to perform @p command, one of the slot names
     /// below. Returns false if no overlay is running.
