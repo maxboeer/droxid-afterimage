@@ -7,7 +7,7 @@
 
 using namespace std::chrono_literals;
 
-namespace dov {
+namespace afterimage {
 
 VideoFeed::VideoFeed(QObject *parent)
     : QObject(parent)
@@ -70,4 +70,4 @@ void VideoFeed::setLive(bool live)
     Q_EMIT liveChanged();
 }
 
-} // namespace dov
+} // namespace afterimage

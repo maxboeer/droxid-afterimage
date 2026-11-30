@@ -10,7 +10,7 @@
 #include <QVideoSink>
 #include <QtQml/qqmlregistration.h>
 
-namespace dov {
+namespace afterimage {
 
 /// QML glue between a stream and a VideoOutput:
 ///
@@ -61,4 +61,4 @@ private:
     bool m_live = false;
 };
 
-} // namespace dov
+} // namespace afterimage

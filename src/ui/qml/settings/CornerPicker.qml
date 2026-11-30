@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Controls
-import DiscordOverlay
+import DroxidAfterimage
 
 // A small drawing of a screen with a marker in each corner; the chosen corner
 // shows where the overlay sits.

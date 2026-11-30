@@ -3,7 +3,7 @@
 
 #include "video/ImageFrameDecoder.h"
 
-namespace dov {
+namespace afterimage {
 
 FrameDecoder::~FrameDecoder() = default;
 
@@ -18,4 +18,4 @@ std::unique_ptr<FrameDecoder> FrameDecoder::create(FrameCodec codec)
     return nullptr;
 }
 
-} // namespace dov
+} // namespace afterimage

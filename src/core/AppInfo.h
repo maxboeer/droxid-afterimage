@@ -4,7 +4,7 @@
 #include <QString>
 
 /// Facts about the program itself that several places need to agree on.
-namespace dov::appinfo {
+namespace afterimage::appinfo {
 
 /// The reverse-DNS application ID. It names the desktop entry, the icon, the
 /// D-Bus service and the Flatpak, and must match all of them.
@@ -14,7 +14,7 @@ QString id();
 /// programs are only partly visible.
 bool isFlatpak();
 
-/// How a user (or a desktop entry) starts this program: "discord-overlay",
+/// How a user (or a desktop entry) starts this program: "droxid-afterimage",
 /// or "flatpak run <id>" inside a Flatpak.
 QString launchCommand();
 
@@ -23,4 +23,4 @@ QString launchCommand();
 /// directory, which QStandardPaths would return.
 QString hostConfigDir();
 
-} // namespace dov::appinfo
+} // namespace afterimage::appinfo

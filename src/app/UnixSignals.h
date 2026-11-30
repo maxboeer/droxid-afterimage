@@ -7,7 +7,7 @@
 #include <array>
 #include <memory>
 
-namespace dov {
+namespace afterimage {
 
 /// Turns SIGINT and SIGTERM into a Qt signal.
 ///
@@ -32,4 +32,4 @@ private:
     std::unique_ptr<QSocketNotifier> m_notifier;
 };
 
-} // namespace dov
+} // namespace afterimage

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "discord/DiscordSource.h"
 
-namespace dov {
+namespace afterimage {
 
 DiscordSource::DiscordSource(QObject *parent)
     : QObject(parent)
 {
-    qRegisterMetaType<dov::CallState>();
+    qRegisterMetaType<afterimage::CallState>();
 }
 
 DiscordSource::~DiscordSource() = default;
@@ -28,4 +28,4 @@ void DiscordSource::setStatus(Status status, const QString &text)
     Q_EMIT statusChanged(m_status, m_statusText);
 }
 
-} // namespace dov
+} // namespace afterimage

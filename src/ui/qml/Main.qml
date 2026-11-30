@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import DiscordOverlay
+import DroxidAfterimage
 
 // The overlay scene. The window is exactly as large as this item, and is
 // unmapped while it is 0x0.

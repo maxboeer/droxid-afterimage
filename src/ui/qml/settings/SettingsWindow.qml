@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import DiscordOverlay
+import DroxidAfterimage
 
 ApplicationWindow {
     id: window
@@ -12,7 +12,7 @@ ApplicationWindow {
     minimumWidth: 640
     minimumHeight: 440
     visible: false
-    title: qsTr("Discord Overlay Settings")
+    title: qsTr("Droxid Afterimage Settings")
     color: palette.window
 
     readonly property var pages: [

@@ -6,7 +6,7 @@
 #include <QAbstractListModel>
 #include <QtQml/qqmlregistration.h>
 
-namespace dov {
+namespace afterimage {
 
 /// The tiles shown in the overlay, derived from a CallState.
 ///
@@ -83,4 +83,4 @@ private:
     bool m_showWithoutVideo = true;
 };
 
-} // namespace dov
+} // namespace afterimage

@@ -5,7 +5,7 @@
 
 #include <QByteArray>
 
-namespace dov {
+namespace afterimage {
 
 /// Decodes streams whose frames are independent still images (JPEG, WebP)
 /// through Qt's image plugins. Every frame stands on its own, so dropped
@@ -22,4 +22,4 @@ private:
     QByteArray m_format;
 };
 
-} // namespace dov
+} // namespace afterimage

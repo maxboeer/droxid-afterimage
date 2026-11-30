@@ -13,7 +13,7 @@
 
 using namespace Qt::StringLiterals;
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -228,4 +228,4 @@ void AppController::quit()
     QCoreApplication::quit();
 }
 
-} // namespace dov
+} // namespace afterimage

@@ -16,7 +16,7 @@
 class QJSEngine;
 class QQmlEngine;
 
-namespace dov {
+namespace afterimage {
 
 /// All user settings: the single source of truth that the overlay scene, the
 /// settings window and the application logic read from and write to.
@@ -31,11 +31,11 @@ class Settings : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    Q_PROPERTY(dov::LayoutSettings *layout READ layout CONSTANT FINAL)
-    Q_PROPERTY(dov::AppearanceSettings *appearance READ appearance CONSTANT FINAL)
-    Q_PROPERTY(dov::ParticipantSettings *participants READ participants CONSTANT FINAL)
-    Q_PROPERTY(dov::VideoSettings *video READ video CONSTANT FINAL)
-    Q_PROPERTY(dov::ShortcutSettings *shortcuts READ shortcuts CONSTANT FINAL)
+    Q_PROPERTY(afterimage::LayoutSettings *layout READ layout CONSTANT FINAL)
+    Q_PROPERTY(afterimage::AppearanceSettings *appearance READ appearance CONSTANT FINAL)
+    Q_PROPERTY(afterimage::ParticipantSettings *participants READ participants CONSTANT FINAL)
+    Q_PROPERTY(afterimage::VideoSettings *video READ video CONSTANT FINAL)
+    Q_PROPERTY(afterimage::ShortcutSettings *shortcuts READ shortcuts CONSTANT FINAL)
 public:
     /// Loads @p filePath if it exists. Not default-constructible on purpose:
     /// a default-constructible QML singleton type is instantiated by the QML
@@ -47,7 +47,7 @@ public:
     /// Hands the application's instance to the QML engine (QML_SINGLETON hook).
     static Settings *create(QQmlEngine *qmlEngine, QJSEngine *jsEngine);
 
-    /// $XDG_CONFIG_HOME/discord-overlay/discord-overlay.conf, normally under
+    /// $XDG_CONFIG_HOME/droxid-afterimage/droxid-afterimage.conf, normally under
     /// ~/.config. The --config option overrides it.
     static QString defaultFilePath();
     QString filePath() const { return m_filePath; }
@@ -80,4 +80,4 @@ private:
     bool m_loading = false;
 };
 
-} // namespace dov
+} // namespace afterimage

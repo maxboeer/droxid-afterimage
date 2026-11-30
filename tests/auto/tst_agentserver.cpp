@@ -8,7 +8,7 @@
 #include <QtEndian>
 
 using namespace Qt::StringLiterals;
-using namespace dov;
+using namespace afterimage;
 
 namespace {
 
@@ -21,7 +21,7 @@ QUrl agentUrl(const AgentServer &server, const QString &token)
 
 QByteArray frameMessage(const QByteArray &key, const QByteArray &payload, quint8 version = 1, quint8 codec = 1)
 {
-    QByteArray message("DOVF");
+    QByteArray message("DAIF");
     message.append(char(version)).append(char(codec));
     message.resize(16);
     qToLittleEndian<quint16>(quint16(key.size()), message.data() + 6);
@@ -35,7 +35,7 @@ class AgentServerTest : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
-    void initTestCase() { qRegisterMetaType<dov::EncodedFrame>(); }
+    void initTestCase() { qRegisterMetaType<afterimage::EncodedFrame>(); }
 
     void acceptsAnAgentWithTokenAndDiscordOrigin()
     {

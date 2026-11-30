@@ -13,7 +13,7 @@
 using namespace std::chrono_literals;
 using namespace Qt::StringLiterals;
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -268,4 +268,4 @@ void MockDiscordSource::renderFrames()
     }
 }
 
-} // namespace dov
+} // namespace afterimage

@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Flatpak build of Discord Overlay. Build and install for the current user:
+# Flatpak build of Droxid Afterimage. Build and install for the current user:
 #
 #   flatpak run org.flatpak.Builder --user --install --force-clean build-flatpak \
-#       packaging/flatpak/io.github.maxboeer.linux_discord_overlay.yml
+#       packaging/flatpak/io.github.maxboeer.droxid_afterimage.yml
 #
 # (or the same with the flatpak-builder command where it is installed).
-app-id: io.github.maxboeer.linux_discord_overlay
+app-id: io.github.maxboeer.droxid_afterimage
 runtime: org.kde.Platform
 runtime-version: '6.10'
 sdk: org.kde.Sdk
-command: discord-overlay
+command: droxid-afterimage
 
 finish-args:
   # The overlay window: Wayland with layer-shell, X11 where there is none.
@@ -57,7 +57,7 @@ modules:
         url: https://download.kde.org/stable/plasma/6.6.5/layer-shell-qt-6.6.5.tar.xz
         sha256: e8c145545ac49d5325f16ff710b521deab6e5b9745fcc18ab431252224a8f982
 
-  - name: discord-overlay
+  - name: droxid-afterimage
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release

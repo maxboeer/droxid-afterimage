@@ -5,7 +5,7 @@
 #include <QMetaProperty>
 #include <QSettings>
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -104,4 +104,4 @@ bool SettingsGroup::isModified() const
     return modified;
 }
 
-} // namespace dov
+} // namespace afterimage

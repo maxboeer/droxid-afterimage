@@ -11,7 +11,7 @@
 
 using namespace Qt::StringLiterals;
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -19,7 +19,7 @@ namespace {
 // <user-data-dir>/DevToolsActivePort, so no fixed, guessable port is opened.
 constexpr QLatin1StringView debugPortFlag = "--remote-debugging-port=0"_L1;
 constexpr QLatin1StringView debugPortFlagPrefix = "--remote-debugging-port"_L1;
-constexpr QLatin1StringView marker = "# Added by discord-overlay: lets the overlay read the video of voice calls."_L1;
+constexpr QLatin1StringView marker = "# Added by droxid-afterimage: lets the overlay read the video of voice calls."_L1;
 
 // Flags files hold a handful of short lines.
 constexpr qint64 maxFlagsFileSize = qint64(256) * 1024;
@@ -206,4 +206,4 @@ QString NativeDiscordInstallation::launchCommand() const
     return m_binaryName;
 }
 
-} // namespace dov
+} // namespace afterimage

@@ -5,7 +5,7 @@
 #include <QImage>
 #include <QImageReader>
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -43,4 +43,4 @@ QVideoFrame ImageFrameDecoder::decode(const EncodedFrame &frame)
     return QVideoFrame(image);
 }
 
-} // namespace dov
+} // namespace afterimage

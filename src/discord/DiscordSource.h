@@ -7,7 +7,7 @@
 #include <QString>
 #include <QVideoFrame>
 
-namespace dov {
+namespace afterimage {
 
 /// What a source should capture. Sources honour as much of this as they can.
 struct CaptureOptions {
@@ -59,9 +59,9 @@ public:
     QString statusText() const { return m_statusText; }
 
 Q_SIGNALS:
-    void statusChanged(dov::DiscordSource::Status status, const QString &text);
+    void statusChanged(afterimage::DiscordSource::Status status, const QString &text);
     /// Emitted whenever anything in the call changes; always a full snapshot.
-    void callStateChanged(const dov::CallState &state);
+    void callStateChanged(const afterimage::CallState &state);
     /// A decoded frame of the stream with VideoStream::key == streamKey.
     void videoFrame(const QString &streamKey, const QVideoFrame &frame);
 
@@ -76,4 +76,4 @@ private:
     QString m_statusText;
 };
 
-} // namespace dov
+} // namespace afterimage

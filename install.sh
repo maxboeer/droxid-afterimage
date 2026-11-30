@@ -1,12 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Builds Discord Overlay from this source tree and installs it. For
+# Builds Droxid Afterimage from this source tree and installs it. For
 # distributions without a ready-made package; see README.md for those.
 
 set -eu
 
-PACKAGE=linux-discord-overlay
+PACKAGE=droxid-afterimage
 SOURCE_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 
 prefix=/usr/local
@@ -17,7 +17,7 @@ usage() {
     cat <<EOF
 Usage: ./install.sh [options]
 
-Builds Discord Overlay and installs it.
+Builds Droxid Afterimage and installs it.
 
   --user          Install for the current user only, into ~/.local (no root needed
                   for the installation itself)
@@ -119,8 +119,8 @@ do_uninstall() {
     in_prefix rm -f -- "$manifest"
     in_prefix rmdir -- "$prefix/share/$PACKAGE" 2>/dev/null || true
     refresh_caches
-    printf 'Discord Overlay was removed from %s.\n' "$prefix"
-    printf 'Your settings in ~/.config/discord-overlay were kept.\n'
+    printf 'Droxid Afterimage was removed from %s.\n' "$prefix"
+    printf 'Your settings in ~/.config/droxid-afterimage were kept.\n'
 }
 
 do_install() {
@@ -154,7 +154,7 @@ do_install() {
     in_prefix cp -- "$build_dir/install_manifest.txt" "$manifest"
     refresh_caches
 
-    printf '\nDiscord Overlay is installed. Start it from the application menu or with:\n\n    discord-overlay\n\n'
+    printf '\nDroxid Afterimage is installed. Start it from the application menu or with:\n\n    droxid-afterimage\n\n'
     case ":$PATH:" in
         *":$prefix/bin:"*) ;;
         *) printf 'Note: %s/bin is not in your PATH; use the full path or add it.\n\n' "$prefix" ;;

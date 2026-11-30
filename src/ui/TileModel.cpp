@@ -4,7 +4,7 @@
 #include <QHash>
 #include <QSet>
 
-namespace dov {
+namespace afterimage {
 
 TileModel::TileModel(QObject *parent)
     : QAbstractListModel(parent)
@@ -187,4 +187,4 @@ void TileModel::applyTiles(const QList<Tile> &tiles)
         Q_EMIT countChanged();
 }
 
-} // namespace dov
+} // namespace afterimage

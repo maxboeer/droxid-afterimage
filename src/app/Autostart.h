@@ -3,7 +3,7 @@
 
 #include <QString>
 
-namespace dov {
+namespace afterimage {
 
 /// Starts the overlay together with the desktop session, through an XDG
 /// autostart entry (~/.config/autostart/<application id>.desktop), which every
@@ -28,4 +28,4 @@ private:
     QString m_command; ///< Executable path; empty means appinfo::launchCommand().
 };
 
-} // namespace dov
+} // namespace afterimage

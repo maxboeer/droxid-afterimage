@@ -11,7 +11,7 @@
 
 class QNetworkAccessManager;
 
-namespace dov {
+namespace afterimage {
 
 /// A debuggable target (page, iframe, worker, ...) of a Chromium DevTools
 /// endpoint.
@@ -64,4 +64,4 @@ private:
     int m_nextId = 0;
 };
 
-} // namespace dov
+} // namespace afterimage

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtMultimedia
-import DiscordOverlay
+import DroxidAfterimage
 
 Item {
     id: layer

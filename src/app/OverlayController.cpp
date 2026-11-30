@@ -4,7 +4,7 @@
 #include <QJSEngine>
 #include <QQmlEngine>
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 OverlayController *s_instance = nullptr;
@@ -54,4 +54,4 @@ void OverlayController::setStatusText(const QString &text)
     Q_EMIT statusTextChanged();
 }
 
-} // namespace dov
+} // namespace afterimage

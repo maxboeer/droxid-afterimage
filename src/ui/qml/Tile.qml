@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Effects
 import QtMultimedia
-import DiscordOverlay
+import DroxidAfterimage
 
 Item {
     id: tile

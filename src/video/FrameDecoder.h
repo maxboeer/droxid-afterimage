@@ -7,7 +7,7 @@
 
 #include <memory>
 
-namespace dov {
+namespace afterimage {
 
 /// Turns the compressed frames of ONE stream into displayable frames.
 ///
@@ -26,4 +26,4 @@ public:
     static std::unique_ptr<FrameDecoder> create(FrameCodec codec);
 };
 
-} // namespace dov
+} // namespace afterimage

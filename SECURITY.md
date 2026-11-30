@@ -1,8 +1,8 @@
 # Security
 
-## What using Discord Overlay means for your security
+## What using Droxid Afterimage means for your security
 
-Discord Overlay gets the video of a call out of the Discord desktop client
+Droxid Afterimage gets the video of a call out of the Discord desktop client
 running on the same computer. That needs two things you should know about
 before using it.
 
@@ -22,7 +22,7 @@ read your messages and your account token and act as you.
 
 If you run software you do not trust on the same machine, or share the machine
 with people you do not trust, do not use the setup. It can be removed at any
-time on the *Discord* page of the settings window (or with `discord-overlay
+time on the *Discord* page of the settings window (or with `droxid-afterimage
 --remove-setup`), followed by a restart of Discord.
 
 **2. A script runs inside Discord.** The overlay evaluates
@@ -66,7 +66,7 @@ accepted.
 
 Please do not open a public issue for a security problem. Use GitHub's private
 reporting instead: **Security → Report a vulnerability** on
-<https://github.com/maxboeer/linux-discord-overlay>. Describe what you found,
+<https://github.com/maxboeer/droxid-afterimage>. Describe what you found,
 how to reproduce it and what an attacker gains. You will get an answer as soon
 as the report has been read; there is no bounty.
 

@@ -8,10 +8,10 @@
 class QQmlEngine;
 class QQuickWindow;
 
-namespace dov {
+namespace afterimage {
 
 /// The settings window: an ordinary application window whose content is the
-/// QML type DiscordOverlay.SettingsWindow. It is created the first time it is
+/// QML type DroxidAfterimage.SettingsWindow. It is created the first time it is
 /// shown and destroyed when closed, so an idle overlay carries no settings UI.
 class SettingsWindow : public QObject
 {
@@ -33,4 +33,4 @@ private:
     std::unique_ptr<QQuickWindow> m_window;
 };
 
-} // namespace dov
+} // namespace afterimage

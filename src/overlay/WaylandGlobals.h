@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-namespace dov {
+namespace afterimage {
 
 /// Answers "does the Wayland compositor offer protocol X?" without Qt.
 ///
@@ -17,4 +17,4 @@ public:
     static bool isAdvertised(const char *interfaceName);
 };
 
-} // namespace dov
+} // namespace afterimage

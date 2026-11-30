@@ -7,11 +7,11 @@
 
 using namespace Qt::StringLiterals;
 
-namespace dov::appinfo {
+namespace afterimage::appinfo {
 
 QString id()
 {
-    return QStringLiteral(DOV_APP_ID);
+    return QStringLiteral(AFTERIMAGE_APP_ID);
 }
 
 bool isFlatpak()
@@ -23,7 +23,7 @@ bool isFlatpak()
 
 QString launchCommand()
 {
-    return isFlatpak() ? "flatpak run "_L1 + id() : u"discord-overlay"_s;
+    return isFlatpak() ? "flatpak run "_L1 + id() : u"droxid-afterimage"_s;
 }
 
 QString hostConfigDir()
@@ -35,4 +35,4 @@ QString hostConfigDir()
     return host.isEmpty() ? QDir::homePath() + "/.config"_L1 : host;
 }
 
-} // namespace dov::appinfo
+} // namespace afterimage::appinfo

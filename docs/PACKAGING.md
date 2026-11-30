@@ -1,6 +1,6 @@
 # Packaging and releases
 
-How Discord Overlay is packaged, how to build each package yourself, and how a
+How Droxid Afterimage is packaged, how to build each package yourself, and how a
 release is made. Everything lives under [`packaging/`](../packaging) and in
 [`.github/workflows/`](../.github/workflows).
 
@@ -8,12 +8,12 @@ release is made. Everything lives under [`packaging/`](../packaging) and in
 
 | What | Name |
 |---|---|
-| Package | `linux-discord-overlay` |
-| Executable | `discord-overlay` |
-| Application ID (desktop entry, icon, AppStream, D-Bus, Flatpak) | `io.github.maxboeer.linux_discord_overlay` |
-| Settings | `~/.config/discord-overlay/discord-overlay.conf` |
+| Package | `droxid-afterimage` |
+| Executable | `droxid-afterimage` |
+| Application ID (desktop entry, icon, AppStream, D-Bus, Flatpak) | `io.github.maxboeer.droxid_afterimage` |
+| Settings | `~/.config/droxid-afterimage/droxid-afterimage.conf` |
 
-The application ID is defined once, as `DOV_APP_ID` in `CMakeLists.txt`. The
+The application ID is defined once, as `AFTERIMAGE_APP_ID` in `CMakeLists.txt`. The
 files in `data/` carry it in their names and have to be renamed with it.
 
 ## What gets installed
@@ -36,7 +36,7 @@ Flatpak.
 
 ## Flatpak
 
-Manifest: `packaging/flatpak/io.github.maxboeer.linux_discord_overlay.yml`. It
+Manifest: `packaging/flatpak/io.github.maxboeer.droxid_afterimage.yml`. It
 builds against the KDE runtime and builds LayerShellQt as a module, because the
 runtime does not ship it.
 
@@ -44,14 +44,14 @@ Build and install for your user (needs `org.kde.Sdk` of the runtime version
 named in the manifest, and `flatpak-builder` or `org.flatpak.Builder`):
 
     flatpak run org.flatpak.Builder --user --install --force-clean build-flatpak \
-        packaging/flatpak/io.github.maxboeer.linux_discord_overlay.yml
+        packaging/flatpak/io.github.maxboeer.droxid_afterimage.yml
 
 A single-file bundle, as attached to releases:
 
     flatpak run org.flatpak.Builder --force-clean --repo=build-flatpak-repo build-flatpak \
-        packaging/flatpak/io.github.maxboeer.linux_discord_overlay.yml
+        packaging/flatpak/io.github.maxboeer.droxid_afterimage.yml
     flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
-        build-flatpak-repo linux-discord-overlay.flatpak io.github.maxboeer.linux_discord_overlay
+        build-flatpak-repo droxid-afterimage.flatpak io.github.maxboeer.droxid_afterimage
 
 Run the builder from the repository root: `org.flatpak.Builder` is itself
 sandboxed and cannot see `/tmp`, so the build and state directories have to be
@@ -59,7 +59,7 @@ somewhere under your home directory. `build-flatpak*` and `.flatpak-builder`
 are ignored by git.
 
 What the sandbox is allowed, and why, is commented in the manifest. Things that
-behave differently inside the sandbox are handled in `dov::appinfo`
+behave differently inside the sandbox are handled in `afterimage::appinfo`
 (`src/core/AppInfo.cpp`): the host's configuration directory, the command that
 starts the program (`flatpak run …`, used for the autostart entry and in help
 texts), and the detection of a Discord that is installed on the host.
@@ -83,8 +83,8 @@ commit. Both run the tests in `check()`.
 
 Publishing to the AUR (not done yet) means pushing the PKGBUILD together with
 its `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`) to
-`ssh://aur@aur.archlinux.org/linux-discord-overlay.git` (and
-`linux-discord-overlay-git.git`) from an AUR account. For the release package,
+`ssh://aur@aur.archlinux.org/droxid-afterimage.git` (and
+`droxid-afterimage-git.git`) from an AUR account. For the release package,
 set `pkgver` and replace `SKIP` with the tarball's checksum (`updpkgsums`).
 
 ## Debian, Ubuntu, Fedora, openSUSE
@@ -103,11 +103,11 @@ package in a fresh container and starting the program there:
 
 | Distribution | Qt | LayerShellQt | Package |
 |---|---|---|---|
-| Debian 13 | 6.8 | 6.3 | `linux-discord-overlay_<version>_debian13_amd64.deb` |
-| Ubuntu 26.04 | 6.10 | 6.6 | `linux-discord-overlay_<version>_ubuntu26.04_amd64.deb` |
-| Fedora 43 | 6.10 | 6.7 | `linux-discord-overlay-<version>-1.fedora43.x86_64.rpm` |
-| Fedora 44 | 6.11 | 6.8 | `linux-discord-overlay-<version>-1.fedora44.x86_64.rpm` |
-| openSUSE Tumbleweed | 6.12 | 6.8 | `linux-discord-overlay-<version>-1.tumbleweed.x86_64.rpm` |
+| Debian 13 | 6.8 | 6.3 | `droxid-afterimage_<version>_debian13_amd64.deb` |
+| Ubuntu 26.04 | 6.10 | 6.6 | `droxid-afterimage_<version>_ubuntu26.04_amd64.deb` |
+| Fedora 43 | 6.10 | 6.7 | `droxid-afterimage-<version>-1.fedora43.x86_64.rpm` |
+| Fedora 44 | 6.11 | 6.8 | `droxid-afterimage-<version>-1.fedora44.x86_64.rpm` |
+| openSUSE Tumbleweed | 6.12 | 6.8 | `droxid-afterimage-<version>-1.tumbleweed.x86_64.rpm` |
 
 Ubuntu 24.04 has Qt 6.4 and is not supported natively; the Flatpak covers it.
 
@@ -147,7 +147,7 @@ plugin has no package of its own there).
 installs into a prefix (`/usr/local`, or `~/.local` with `--user`). It installs
 dependencies through `packaging/install-build-deps.sh` unless `--no-deps` is
 given, asks for root rights only for the steps that need them, and records the
-installed files in `<prefix>/share/linux-discord-overlay/install_manifest.txt`
+installed files in `<prefix>/share/droxid-afterimage/install_manifest.txt`
 so that `--uninstall` removes exactly those.
 
 ## Continuous integration
@@ -167,7 +167,7 @@ so that `--uninstall` removes exactly those.
 
 1. Set the version in `project(… VERSION …)` in `CMakeLists.txt` and add a
    `<release>` entry to
-   `data/io.github.maxboeer.linux_discord_overlay.metainfo.xml`
+   `data/io.github.maxboeer.droxid_afterimage.metainfo.xml`
    (`appstreamcli validate --no-net` checks it).
 2. Commit, then tag and push: `git tag v0.2.0 && git push origin master v0.2.0`.
 3. The release workflow builds the packages and attaches them to a GitHub

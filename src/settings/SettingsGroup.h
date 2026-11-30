@@ -10,7 +10,7 @@
 
 class QSettings;
 
-namespace dov {
+namespace afterimage {
 
 /// One page worth of related settings.
 ///
@@ -65,4 +65,4 @@ private:
     QVariantMap m_defaults;
 };
 
-} // namespace dov
+} // namespace afterimage

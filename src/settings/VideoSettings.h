@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace dov {
+namespace afterimage {
 
 /// How video is captured inside Discord: the trade-off between picture
 /// quality and the CPU time taken away from whatever else is running.
@@ -49,4 +49,4 @@ private:
     bool m_keepVideoWhileHidden = true;
 };
 
-} // namespace dov
+} // namespace afterimage

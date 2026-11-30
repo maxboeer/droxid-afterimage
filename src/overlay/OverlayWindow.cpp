@@ -7,9 +7,9 @@
 #include <QQuickItem>
 #include <QScreen>
 
-Q_LOGGING_CATEGORY(lcOverlay, "dov.overlay")
+Q_LOGGING_CATEGORY(lcOverlay, "afterimage.overlay")
 
-namespace dov {
+namespace afterimage {
 
 OverlayWindow::OverlayWindow(QQmlEngine *engine)
     : QQuickView(engine, nullptr)
@@ -18,7 +18,7 @@ OverlayWindow::OverlayWindow(QQmlEngine *engine)
     // The scene decides how big the window is, never the other way round.
     setResizeMode(QQuickView::SizeViewToRootObject);
     setFlags(Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus | Qt::WindowTransparentForInput);
-    setTitle(QStringLiteral("Discord Overlay"));
+    setTitle(QStringLiteral("Droxid Afterimage"));
 }
 
 OverlayWindow::~OverlayWindow() = default;
@@ -169,4 +169,4 @@ void OverlayWindow::updateMapping()
     }
 }
 
-} // namespace dov
+} // namespace afterimage

@@ -5,7 +5,7 @@
 #include <QQuickView>
 #include <QString>
 
-namespace dov {
+namespace afterimage {
 
 /// Where the overlay sits on its screen: a corner plus the distance from it.
 struct OverlayPlacement {
@@ -98,4 +98,4 @@ private:
     bool m_interactive = false;
 };
 
-} // namespace dov
+} // namespace afterimage

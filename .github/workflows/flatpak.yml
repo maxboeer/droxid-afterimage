@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  APP_ID: io.github.maxboeer.linux_discord_overlay
+  APP_ID: io.github.maxboeer.droxid_afterimage
   FLATHUB: https://dl.flathub.org/repo/flathub.flatpakrepo
 
 jobs:
@@ -47,10 +47,10 @@ jobs:
       - name: Bundle
         run: >
           flatpak build-bundle --runtime-repo="$FLATHUB"
-          build-flatpak-repo linux-discord-overlay.flatpak "$APP_ID"
+          build-flatpak-repo droxid-afterimage.flatpak "$APP_ID"
 
       - uses: actions/upload-artifact@v7
         with:
           name: package-flatpak
-          path: linux-discord-overlay.flatpak
+          path: droxid-afterimage.flatpak
           if-no-files-found: error

@@ -9,12 +9,12 @@
 
 using namespace Qt::StringLiterals;
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
 const QString objectPath = u"/Control"_s;
-const QString interfaceName = QStringLiteral(DOV_APP_ID ".Control");
+const QString interfaceName = QStringLiteral(AFTERIMAGE_APP_ID ".Control");
 
 QString serviceNameFor(const QString &instanceName)
 {
@@ -64,4 +64,4 @@ bool RemoteControl::send(const QString &command, const QString &instanceName)
     return remote.call(command).type() != QDBusMessage::ErrorMessage;
 }
 
-} // namespace dov
+} // namespace afterimage

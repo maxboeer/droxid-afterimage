@@ -4,17 +4,17 @@
 #include <QObject>
 #include <QString>
 
-namespace dov {
+namespace afterimage {
 
 /// Lets other processes talk to the running overlay over the D-Bus session
 /// bus. It serves two purposes: only one overlay runs per session, and
-/// `discord-overlay --toggle-edit` (and friends) reach that instance, which
+/// `droxid-afterimage --toggle-edit` (and friends) reach that instance, which
 /// gives every desktop a way to bind the overlay's actions to keys in its own
 /// shortcut settings.
 class RemoteControl : public QObject
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", DOV_APP_ID ".Control")
+    Q_CLASSINFO("D-Bus Interface", AFTERIMAGE_APP_ID ".Control")
 public:
     /// @param instanceName distinguishes deliberately separate instances
     ///        (development, tests); empty for the normal one.
@@ -52,4 +52,4 @@ private:
     QString m_serviceName;
 };
 
-} // namespace dov
+} // namespace afterimage

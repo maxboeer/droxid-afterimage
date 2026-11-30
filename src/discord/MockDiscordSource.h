@@ -8,7 +8,7 @@
 #include <QImage>
 #include <QTimer>
 
-namespace dov {
+namespace afterimage {
 
 /// A fake call for developing and testing the overlay without Discord:
 /// a configurable number of participants, some with animated "camera"
@@ -61,4 +61,4 @@ private:
     int m_scenarioStep = 0;
 };
 
-} // namespace dov
+} // namespace afterimage

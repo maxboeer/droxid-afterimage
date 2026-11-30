@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace dov {
+namespace afterimage {
 
 /// Where the overlay sits and how its tiles are arranged.
 class LayoutSettings : public SettingsGroup
@@ -104,4 +104,4 @@ private:
     int m_spacing = 8;
 };
 
-} // namespace dov
+} // namespace afterimage

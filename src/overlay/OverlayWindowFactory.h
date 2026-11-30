@@ -7,7 +7,7 @@
 
 class QQmlEngine;
 
-namespace dov {
+namespace afterimage {
 
 class OverlayWindow;
 
@@ -39,4 +39,4 @@ public:
     static std::unique_ptr<OverlayWindow> create(QQmlEngine *engine);
 };
 
-} // namespace dov
+} // namespace afterimage

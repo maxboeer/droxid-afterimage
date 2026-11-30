@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <optional>
 
-namespace dov {
+namespace afterimage {
 
 struct FrameDecodePipeline::Stream {
     QMutex mutex;
@@ -114,4 +114,4 @@ void FrameDecodePipeline::deliver(const QString &streamKey, const std::shared_pt
         Q_EMIT frameDecoded(streamKey, frame);
 }
 
-} // namespace dov
+} // namespace afterimage

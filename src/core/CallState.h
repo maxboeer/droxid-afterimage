@@ -9,7 +9,7 @@
 /// Plain value types describing a voice call. They are the only vocabulary
 /// shared between a DiscordSource (which produces them) and the UI (which
 /// renders them), so neither side needs to know about the other.
-namespace dov {
+namespace afterimage {
 
 enum class StreamKind {
     Camera, ///< A participant's webcam.
@@ -51,6 +51,6 @@ struct CallState {
     bool operator==(const CallState &) const = default;
 };
 
-} // namespace dov
+} // namespace afterimage
 
-Q_DECLARE_METATYPE(dov::CallState)
+Q_DECLARE_METATYPE(afterimage::CallState)

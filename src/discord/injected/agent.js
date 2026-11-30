@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Discord Overlay agent.
+// Droxid Afterimage agent.
 //
 // This script is evaluated inside the Discord desktop client's main window by
 // InjectedDiscordSource (through the Chrome DevTools Protocol). It reads who is
@@ -20,10 +20,10 @@
     'use strict';
 
     // Replaced by the overlay before injection: { port, token }.
-    const CONFIG = /*__DOV_CONFIG__*/{};
+    const CONFIG = /*__AFTERIMAGE_CONFIG__*/{};
 
-    const GLOBAL = '__discordOverlayAgent';
-    const TAG = '[discord-overlay]';
+    const GLOBAL = '__droxidAfterimageAgent';
+    const TAG = '[droxid-afterimage]';
     const PROTOCOL = 1;
     const CODEC_JPEG = 1;
 
@@ -70,7 +70,7 @@
 
     // The id under which the probe "chunk" below is announced. One fixed id
     // leaves a single entry in webpack's table however often we look.
-    const PROBE_CHUNK = Symbol('discord-overlay');
+    const PROBE_CHUNK = Symbol('droxid-afterimage');
 
     function webpackRequire() {
         const chunks = window.webpackChunkdiscord_app;
@@ -369,7 +369,7 @@
                 context.fillRect(0, 0, 640, 360);
                 context.fillStyle = '#fff';
                 context.font = 'bold 40px sans-serif';
-                context.fillText('Discord Overlay self-test', 40, 150);
+                context.fillText('Droxid Afterimage self-test', 40, 150);
                 context.fillText(`frame ${t}`, 40, 210);
                 context.fillRect((t * 6) % 640, 300, 60, 30);
             };
@@ -432,11 +432,11 @@
                 if (!socketReady() || !streams.has(entry.key))
                     return;
 
-                // Frame header, little endian: "DOVF", u8 version, u8 codec,
+                // Frame header, little endian: "DAIF", u8 version, u8 codec,
                 // u16 key length, f64 capture time (ms), key, payload.
                 const message = new Uint8Array(16 + entry.keyBytes.length + payload.length);
                 const view = new DataView(message.buffer);
-                message.set([0x44, 0x4f, 0x56, 0x46], 0);
+                message.set([0x44, 0x41, 0x49, 0x46], 0);
                 view.setUint8(4, 1);
                 view.setUint8(5, 1 /* JPEG */);
                 view.setUint16(6, entry.keyBytes.length, true);
@@ -750,7 +750,7 @@
 
     try {
         const workerUrl = URL.createObjectURL(new Blob([`(${workerMain.toString()})()`], { type: 'text/javascript' }));
-        worker = new Worker(workerUrl, { name: 'discord-overlay' });
+        worker = new Worker(workerUrl, { name: 'droxid-afterimage' });
         URL.revokeObjectURL(workerUrl);
     } catch (error) {
         delete window[GLOBAL];

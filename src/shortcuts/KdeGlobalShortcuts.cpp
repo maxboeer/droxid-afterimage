@@ -10,7 +10,7 @@
 
 using namespace Qt::StringLiterals;
 
-namespace dov {
+namespace afterimage {
 
 KdeGlobalShortcuts::KdeGlobalShortcuts(QObject *parent)
     : GlobalShortcuts(parent)
@@ -46,7 +46,7 @@ void KdeGlobalShortcuts::setShortcut(const QString &actionId, const QString &des
         // The desktop entry name, so that System Settings shows the
         // shortcuts under the application with its icon.
         action->setProperty("componentName", appinfo::id());
-        action->setProperty("componentDisplayName", u"Discord Overlay"_s);
+        action->setProperty("componentDisplayName", u"Droxid Afterimage"_s);
         connect(action.get(), &QAction::triggered, this, [this, actionId] { Q_EMIT activated(actionId); });
     }
     const QList<QKeySequence> shortcuts = sequence.isEmpty() ? QList<QKeySequence>() : QList{sequence};
@@ -55,4 +55,4 @@ void KdeGlobalShortcuts::setShortcut(const QString &actionId, const QString &des
     KGlobalAccel::self()->setShortcut(action.get(), shortcuts, KGlobalAccel::NoAutoloading);
 }
 
-} // namespace dov
+} // namespace afterimage

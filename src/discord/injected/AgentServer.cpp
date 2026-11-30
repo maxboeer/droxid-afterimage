@@ -11,14 +11,14 @@
 
 using namespace Qt::StringLiterals;
 
-Q_LOGGING_CATEGORY(lcAgent, "dov.agent")
+Q_LOGGING_CATEGORY(lcAgent, "afterimage.agent")
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
 constexpr qsizetype frameHeaderSize = 16;
-constexpr quint32 frameMagic = 0x46564f44; // "DOVF" read as a little-endian integer
+constexpr quint32 frameMagic = 0x46494144; // "DAIF" read as a little-endian integer
 constexpr qsizetype maxStreamKeyLength = 256;
 // A tile-sized JPEG is a few dozen kilobytes; a call snapshot a few. Nothing
 // legitimate comes near this, and it bounds what a peer can make us buffer.
@@ -57,7 +57,7 @@ bool isDiscordOrigin(const QString &origin)
 
 AgentServer::AgentServer(QObject *parent)
     : QObject(parent)
-    , m_server(u"discord-overlay"_s, QWebSocketServer::NonSecureMode)
+    , m_server(u"droxid-afterimage"_s, QWebSocketServer::NonSecureMode)
     , m_token(randomToken())
 {
     // One agent at a time; nobody else has a reason to queue up.
@@ -167,4 +167,4 @@ void AgentServer::onBinaryMessage(const QByteArray &message)
     Q_EMIT frameReceived(frame);
 }
 
-} // namespace dov
+} // namespace afterimage

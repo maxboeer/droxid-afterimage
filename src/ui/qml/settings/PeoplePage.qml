@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import DiscordOverlay
+import DroxidAfterimage
 
 SettingsPage {
     title: qsTr("People")

@@ -10,9 +10,9 @@
 
 using namespace Qt::StringLiterals;
 
-Q_LOGGING_CATEGORY(lcDevTools, "dov.devtools")
+Q_LOGGING_CATEGORY(lcDevTools, "afterimage.devtools")
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -141,4 +141,4 @@ void DevToolsClient::onTextMessage(const QString &message)
         Q_EMIT eventReceived(object.value("method"_L1).toString(), object.value("params"_L1).toObject());
 }
 
-} // namespace dov
+} // namespace afterimage

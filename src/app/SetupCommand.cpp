@@ -6,7 +6,7 @@
 
 #include <QTextStream>
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -57,4 +57,4 @@ int SetupCommand::remove()
     return forEachInstallation(false);
 }
 
-} // namespace dov
+} // namespace afterimage

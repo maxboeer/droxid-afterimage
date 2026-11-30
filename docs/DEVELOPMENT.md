@@ -1,6 +1,6 @@
 # Development
 
-How to build, run, test and debug Discord Overlay. The design is described in
+How to build, run, test and debug Droxid Afterimage. The design is described in
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Building
@@ -12,7 +12,7 @@ wayland-client (layer-shell detection). `packaging/install-build-deps.sh`
 installs them on the supported distributions.
 
     cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
-        -DBUILD_TESTING=ON -DDOV_BUILD_MANUAL_TESTS=ON
+        -DBUILD_TESTING=ON -DAFTERIMAGE_BUILD_MANUAL_TESTS=ON
     cmake --build build
 
 CMake options:
@@ -20,8 +20,8 @@ CMake options:
 | Option | Default | Meaning |
 |---|---|---|
 | `BUILD_TESTING` | `OFF` | Build the automated tests |
-| `DOV_BUILD_MANUAL_TESTS` | `OFF` | Build the window test programs in `tests/manual/` |
-| `DOV_HARDENING` | `ON` | Stack protector, stack clash and control-flow protection, checked standard library containers, `_FORTIFY_SOURCE` |
+| `AFTERIMAGE_BUILD_MANUAL_TESTS` | `OFF` | Build the window test programs in `tests/manual/` |
+| `AFTERIMAGE_HARDENING` | `ON` | Stack protector, stack clash and control-flow protection, checked standard library containers, `_FORTIFY_SOURCE` |
 
 Missing optional libraries only remove the feature they provide; the configure
 output says which were found.
@@ -32,7 +32,7 @@ Only one overlay runs per session, and the overlay reads the user's real
 settings. A development copy should use both of these options so that it
 neither collides with an installed overlay nor touches its settings:
 
-    build/discord-overlay --instance dev --config /tmp/overlay-dev.conf
+    build/droxid-afterimage --instance dev --config /tmp/overlay-dev.conf
 
 Useful options:
 
@@ -48,8 +48,8 @@ Useful options:
 
 Logging: Qt writes to the journal when stderr is not a terminal. Set
 `QT_FORCE_STDERR_LOGGING=1` to capture output in a file or pipe. Categories are
-`dov.app`, `dov.overlay`, `dov.discord`, `dov.agent` and `dov.devtools`
-(enable debug output with `QT_LOGGING_RULES="dov.*.debug=true"`).
+`afterimage.app`, `afterimage.overlay`, `afterimage.discord`, `afterimage.agent` and `afterimage.devtools`
+(enable debug output with `QT_LOGGING_RULES="afterimage.*.debug=true"`).
 
 ## Tests
 
@@ -93,7 +93,7 @@ profile and DevTools port. With the Flatpak:
     P=~/.var/app/com.discordapp.Discord/cache/overlay-test
     flatpak run --env=DISCORD_USER_DATA_DIR="$P" com.discordapp.Discord \
         --multi-instance --remote-debugging-port=0
-    build/discord-overlay --instance dev --config /tmp/overlay-dev.conf \
+    build/droxid-afterimage --instance dev --config /tmp/overlay-dev.conf \
         --debug-port "$(head -1 "$P/discord/DevToolsActivePort")" --self-test --verbose
 
 The login page has no data stores, so this tests injection and the transport

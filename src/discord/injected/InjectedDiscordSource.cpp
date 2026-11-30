@@ -12,9 +12,9 @@
 using namespace Qt::StringLiterals;
 using namespace std::chrono_literals;
 
-Q_LOGGING_CATEGORY(lcInjected, "dov.discord")
+Q_LOGGING_CATEGORY(lcInjected, "afterimage.discord")
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -86,7 +86,7 @@ InjectedDiscordSource::InjectedDiscordSource(Options options, QObject *parent)
     , m_installations(DiscordInstallation::detect())
     , m_devTools(&m_network)
 {
-    qRegisterMetaType<dov::EncodedFrame>();
+    qRegisterMetaType<afterimage::EncodedFrame>();
 
     m_timer.setInterval(2s);
     connect(&m_timer, &QTimer::timeout, this, &InjectedDiscordSource::tick);
@@ -273,7 +273,7 @@ void InjectedDiscordSource::onDevToolsEvent(const QString &method, const QJsonOb
     if (params.value("timestamp"_L1).toDouble() < double(m_attachedAtMs))
         return;
     const QJsonArray arguments = params.value("args"_L1).toArray();
-    if (arguments.isEmpty() || arguments.first().toObject().value("value"_L1).toString() != "[discord-overlay]"_L1)
+    if (arguments.isEmpty() || arguments.first().toObject().value("value"_L1).toString() != "[droxid-afterimage]"_L1)
         return;
     QStringList parts;
     for (qsizetype i = 1; i < arguments.size(); ++i)
@@ -298,13 +298,13 @@ void InjectedDiscordSource::inject()
 
 QString InjectedDiscordSource::agentScript() const
 {
-    QFile file(u":/discord-overlay/agent.js"_s);
+    QFile file(u":/droxid-afterimage/agent.js"_s);
     if (!file.open(QIODevice::ReadOnly))
         qFatal("The agent script is missing from the program's resources.");
     QString script = QString::fromUtf8(file.readAll());
 
     const QJsonObject config{{"port"_L1, m_agentServer.port()}, {"token"_L1, m_agentServer.token()}};
-    script.replace("/*__DOV_CONFIG__*/{}"_L1, QString::fromUtf8(QJsonDocument(config).toJson(QJsonDocument::Compact)));
+    script.replace("/*__AFTERIMAGE_CONFIG__*/{}"_L1, QString::fromUtf8(QJsonDocument(config).toJson(QJsonDocument::Compact)));
     return script;
 }
 
@@ -437,4 +437,4 @@ void InjectedDiscordSource::clearCall()
     Q_EMIT callStateChanged(CallState{});
 }
 
-} // namespace dov
+} // namespace afterimage

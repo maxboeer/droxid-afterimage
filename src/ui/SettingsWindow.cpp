@@ -13,7 +13,7 @@ using namespace Qt::StringLiterals;
 
 Q_DECLARE_LOGGING_CATEGORY(lcApp)
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -53,7 +53,7 @@ void SettingsWindow::show()
         static const bool styleSelected = (selectControlsStyle(m_engine), true);
         Q_UNUSED(styleSelected)
         QQmlComponent component(m_engine);
-        component.loadFromModule("DiscordOverlay", "SettingsWindow");
+        component.loadFromModule("DroxidAfterimage", "SettingsWindow");
         std::unique_ptr<QObject> root(component.create());
         if (!qobject_cast<QQuickWindow *>(root.get())) {
             qCWarning(lcApp).noquote() << "the settings window could not be created:" << component.errorString();
@@ -80,4 +80,4 @@ void SettingsWindow::close()
         m_window->close();
 }
 
-} // namespace dov
+} // namespace afterimage

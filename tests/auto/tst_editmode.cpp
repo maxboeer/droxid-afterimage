@@ -11,7 +11,7 @@
 #include <QTest>
 
 using namespace Qt::StringLiterals;
-using namespace dov;
+using namespace afterimage;
 
 namespace {
 
@@ -48,7 +48,7 @@ struct Scene {
         overlay.tiles()->setCallState(threePeople());
         overlay.setEditArea(screen);
         view.setResizeMode(QQuickView::SizeViewToRootObject);
-        view.loadFromModule("DiscordOverlay", "Main");
+        view.loadFromModule("DroxidAfterimage", "Main");
     }
 
     QQuickItem *item(const QString &name) const { return view.rootObject()->findChild<QQuickItem *>(name); }

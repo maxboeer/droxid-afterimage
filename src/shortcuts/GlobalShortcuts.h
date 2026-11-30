@@ -7,7 +7,7 @@
 
 #include <memory>
 
-namespace dov {
+namespace afterimage {
 
 /// Keyboard shortcuts that fire while any application has the focus.
 ///
@@ -15,7 +15,7 @@ namespace dov {
 /// desktop. How differs per desktop, so each one that offers a way gets a
 /// subclass, and create() returns the one that fits the running session, or
 /// nullptr where there is none. Without a backend the same actions are still
-/// reachable through RemoteControl (`discord-overlay --toggle-edit`), which
+/// reachable through RemoteControl (`droxid-afterimage --toggle-edit`), which
 /// the user can bind in the desktop's own shortcut settings.
 class GlobalShortcuts : public QObject
 {
@@ -43,4 +43,4 @@ protected:
     explicit GlobalShortcuts(QObject *parent = nullptr);
 };
 
-} // namespace dov
+} // namespace afterimage

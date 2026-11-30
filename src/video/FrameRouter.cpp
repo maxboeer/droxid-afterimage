@@ -5,7 +5,7 @@
 
 #include <QPointer>
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 FrameRouter *s_instance = nullptr;
@@ -65,4 +65,4 @@ void FrameRouter::deliver(const QString &streamKey, const QVideoFrame &frame)
     }
 }
 
-} // namespace dov
+} // namespace afterimage

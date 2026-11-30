@@ -6,13 +6,13 @@ the documents it links to.
 ## Reporting a problem
 
 Open an issue at
-<https://github.com/maxboeer/linux-discord-overlay/issues> and include:
+<https://github.com/maxboeer/droxid-afterimage/issues> and include:
 
 - your distribution and desktop (for example "Fedora 43, GNOME on Wayland"),
 - how Discord is installed (Flatpak, distribution package, tarball) and its
   version,
 - how the overlay is installed (Flatpak, package, built from source) and its
-  version (`discord-overlay --version`),
+  version (`droxid-afterimage --version`),
 - what you expected and what happened,
 - the log of a run with `--verbose` (start it from a terminal; see the
   troubleshooting section of the [README](README.md)).
@@ -50,7 +50,7 @@ Security problems are reported privately, see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-Discord Overlay is licensed under the GNU General Public License, version 3 or
+Droxid Afterimage is licensed under the GNU General Public License, version 3 or
 (at your option) any later version. By contributing you agree that your
 contribution is licensed under the same terms. New source files start with
 `SPDX-License-Identifier: GPL-3.0-or-later`.

@@ -17,9 +17,9 @@
 
 using namespace Qt::StringLiterals;
 
-Q_LOGGING_CATEGORY(lcApp, "dov.app")
+Q_LOGGING_CATEGORY(lcApp, "afterimage.app")
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -93,7 +93,7 @@ bool Application::start()
     case RemoteControl::Registration::Registered:
         break;
     case RemoteControl::Registration::AlreadyRunning:
-        m_errorText = tr("Discord Overlay is already running. Use its tray icon, or \"%1 --settings\".")
+        m_errorText = tr("Droxid Afterimage is already running. Use its tray icon, or \"%1 --settings\".")
                           .arg(appinfo::launchCommand());
         return false;
     case RemoteControl::Registration::Unavailable:
@@ -121,7 +121,7 @@ bool Application::start()
     connect(m_settings.video(), &SettingsGroup::changed, this, &Application::applyCaptureOptions);
     connect(m_settings.participants(), &SettingsGroup::changed, this, &Application::applyCaptureOptions);
     connect(m_settings.participants(), &SettingsGroup::changed, this, &Application::applyTiles);
-    m_window->initialize(QUrl(u"qrc:/qt/qml/DiscordOverlay/src/ui/qml/Main.qml"_s));
+    m_window->initialize(QUrl(u"qrc:/qt/qml/DroxidAfterimage/src/ui/qml/Main.qml"_s));
     connect(&m_controller, &OverlayController::editModeChanged, m_window.get(), &OverlayWindow::setInteractive);
     connect(&m_controller, &OverlayController::editModeChanged, this, &Application::applyTiles);
 
@@ -281,7 +281,7 @@ void Application::setupTrayIcon()
 
     m_trayIcon = std::make_unique<QSystemTrayIcon>(QGuiApplication::windowIcon());
     m_trayIcon->setContextMenu(m_trayMenu.get());
-    m_trayIcon->setToolTip(tr("Discord Overlay"));
+    m_trayIcon->setToolTip(tr("Droxid Afterimage"));
     connect(m_trayIcon.get(), &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason reason) {
         if (reason == QSystemTrayIcon::Trigger)
             m_showAction->toggle();
@@ -306,11 +306,11 @@ void Application::onSourceStatusChanged(DiscordSource::Status status, const QStr
     m_app.setConnection(status, text);
 
     if (m_trayIcon) {
-        m_trayIcon->setToolTip(text.isEmpty() ? tr("Discord Overlay") : tr("Discord Overlay: %1").arg(text));
+        m_trayIcon->setToolTip(text.isEmpty() ? tr("Droxid Afterimage") : tr("Droxid Afterimage: %1").arg(text));
         if (isError && m_lastStatus != DiscordSource::Status::Error)
-            m_trayIcon->showMessage(tr("Discord Overlay"), text, QSystemTrayIcon::Warning);
+            m_trayIcon->showMessage(tr("Droxid Afterimage"), text, QSystemTrayIcon::Warning);
     }
     m_lastStatus = status;
 }
 
-} // namespace dov
+} // namespace afterimage

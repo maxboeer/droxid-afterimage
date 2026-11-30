@@ -9,7 +9,7 @@
 #include <QWebSocket>
 #include <QWebSocketServer>
 
-namespace dov {
+namespace afterimage {
 
 /// The overlay's end of the connection to the agent script running inside
 /// Discord (agent.js).
@@ -37,7 +37,7 @@ namespace dov {
 ///                 includeScreens, keepVideoWhileHidden, verbose, selfTest } }
 ///
 /// Binary messages are video frames, little endian:
-///   "DOVF", u8 version (1), u8 codec (FrameCodec), u16 key length,
+///   "DAIF", u8 version (1), u8 codec (FrameCodec), u16 key length,
 ///   f64 capture time in ms, stream key (UTF-8, at most 256 bytes), encoded
 ///   picture. Messages larger than 4 MiB are refused.
 ///
@@ -66,7 +66,7 @@ Q_SIGNALS:
     void agentConnected();
     void agentDisconnected();
     void messageReceived(const QJsonObject &message);
-    void frameReceived(const dov::EncodedFrame &frame);
+    void frameReceived(const afterimage::EncodedFrame &frame);
 
 private:
     void onNewConnection();
@@ -77,4 +77,4 @@ private:
     QString m_token;
 };
 
-} // namespace dov
+} // namespace afterimage

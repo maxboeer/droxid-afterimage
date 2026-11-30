@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import DiscordOverlay
+import DroxidAfterimage
 
 // Shows a shortcut; a click starts capturing the next key combination.
 RowLayout {

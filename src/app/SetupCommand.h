@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-namespace dov {
+namespace afterimage {
 
 /// The "--setup" / "--remove-setup" command line actions: make the installed
 /// Discord client(s) start with a DevTools port, or undo that. They only edit
@@ -14,4 +14,4 @@ public:
     static int remove();
 };
 
-} // namespace dov
+} // namespace afterimage

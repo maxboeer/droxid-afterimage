@@ -10,7 +10,7 @@
 class QJSEngine;
 class QQmlEngine;
 
-namespace dov {
+namespace afterimage {
 
 /// The overlay's runtime state, exposed to the QML scene as the `Overlay`
 /// singleton: which tiles to draw and what mode the overlay is in. How things
@@ -21,7 +21,7 @@ class OverlayController : public QObject
     Q_OBJECT
     QML_NAMED_ELEMENT(Overlay)
     QML_SINGLETON
-    Q_PROPERTY(dov::TileModel *tiles READ tiles CONSTANT FINAL)
+    Q_PROPERTY(afterimage::TileModel *tiles READ tiles CONSTANT FINAL)
     Q_PROPERTY(bool editMode READ editMode WRITE setEditMode NOTIFY editModeChanged FINAL)
     Q_PROPERTY(QSize editArea READ editArea NOTIFY editAreaChanged FINAL)
     Q_PROPERTY(QString statusText READ statusText NOTIFY statusTextChanged FINAL)
@@ -64,4 +64,4 @@ private:
     QString m_statusText;
 };
 
-} // namespace dov
+} // namespace afterimage

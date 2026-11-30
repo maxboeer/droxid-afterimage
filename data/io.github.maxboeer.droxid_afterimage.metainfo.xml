@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.maxboeer.linux_discord_overlay</id>
-  <name>Discord Overlay</name>
+  <id>io.github.maxboeer.droxid_afterimage</id>
+  <name>Droxid Afterimage</name>
   <summary>See the cameras of your voice call on top of your game</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
@@ -10,7 +10,7 @@
   </developer>
   <description>
     <p>
-      Discord Overlay shows the cameras and screen shares of everyone in your Discord voice call
+      Droxid Afterimage shows the cameras and screen shares of everyone in your Discord voice call
       as small tiles on top of whatever you are doing, including fullscreen games. The tiles are
       transparent to the mouse, so they never get in the way.
     </p>
@@ -29,10 +29,10 @@
       own risk. The settings window explains the one-time setup.
     </p>
   </description>
-  <launchable type="desktop-id">io.github.maxboeer.linux_discord_overlay.desktop</launchable>
-  <url type="homepage">https://github.com/maxboeer/linux-discord-overlay</url>
-  <url type="bugtracker">https://github.com/maxboeer/linux-discord-overlay/issues</url>
-  <url type="vcs-browser">https://github.com/maxboeer/linux-discord-overlay</url>
+  <launchable type="desktop-id">io.github.maxboeer.droxid_afterimage.desktop</launchable>
+  <url type="homepage">https://github.com/maxboeer/droxid-afterimage</url>
+  <url type="bugtracker">https://github.com/maxboeer/droxid-afterimage/issues</url>
+  <url type="vcs-browser">https://github.com/maxboeer/droxid-afterimage</url>
   <categories>
     <category>Network</category>
     <category>Chat</category>
@@ -52,7 +52,7 @@
     <content_attribute id="social-audio">intense</content_attribute>
   </content_rating>
   <provides>
-    <binary>discord-overlay</binary>
+    <binary>droxid-afterimage</binary>
   </provides>
   <releases>
     <release version="0.1.0" date="2026-11-30">

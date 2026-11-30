@@ -3,7 +3,7 @@
 
 #include "settings/SettingsGroup.h"
 
-namespace dov {
+namespace afterimage {
 
 /// Who gets a tile.
 class ParticipantSettings : public SettingsGroup
@@ -38,4 +38,4 @@ private:
     bool m_showScreenShares = true;
 };
 
-} // namespace dov
+} // namespace afterimage

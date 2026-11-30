@@ -4,7 +4,7 @@
 #include "overlay/PlainOverlayWindow.h"
 #include "overlay/WaylandGlobals.h"
 #include "overlay/X11OverlayWindow.h"
-#ifdef DOV_HAVE_LAYERSHELL
+#ifdef AFTERIMAGE_HAVE_LAYERSHELL
 #include "overlay/LayerShellOverlayWindow.h"
 #endif
 
@@ -13,7 +13,7 @@
 
 Q_DECLARE_LOGGING_CATEGORY(lcOverlay)
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -21,7 +21,7 @@ OverlayWindowFactory::Backend s_chosen = OverlayWindowFactory::Backend::Window;
 
 bool layerShellUsable()
 {
-#ifdef DOV_HAVE_LAYERSHELL
+#ifdef AFTERIMAGE_HAVE_LAYERSHELL
     return WaylandGlobals::isAdvertised("zwlr_layer_shell_v1");
 #else
     return false;
@@ -99,7 +99,7 @@ std::unique_ptr<OverlayWindow> OverlayWindowFactory::create(QQmlEngine *engine)
 {
     switch (s_chosen) {
     case Backend::LayerShell:
-#ifdef DOV_HAVE_LAYERSHELL
+#ifdef AFTERIMAGE_HAVE_LAYERSHELL
         return std::make_unique<LayerShellOverlayWindow>(engine);
 #else
         qCWarning(lcOverlay) << "built without LayerShellQt; falling back to an ordinary window";
@@ -114,4 +114,4 @@ std::unique_ptr<OverlayWindow> OverlayWindowFactory::create(QQmlEngine *engine)
     return std::make_unique<PlainOverlayWindow>(engine);
 }
 
-} // namespace dov
+} // namespace afterimage

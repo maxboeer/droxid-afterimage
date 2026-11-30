@@ -3,7 +3,7 @@
 
 #include "overlay/OverlayWindow.h"
 
-namespace dov {
+namespace afterimage {
 
 /// Overlay for X11 sessions, and for Wayland compositors without
 /// wlr-layer-shell (GNOME) by running as an XWayland client.
@@ -24,4 +24,4 @@ protected:
     void applyPlacement(const OverlayPlacement &placement, const QSize &size) override;
 };
 
-} // namespace dov
+} // namespace afterimage

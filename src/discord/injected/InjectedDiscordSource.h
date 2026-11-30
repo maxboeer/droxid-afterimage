@@ -13,7 +13,7 @@
 
 #include <optional>
 
-namespace dov {
+namespace afterimage {
 
 /// Gets call data and video out of the running Discord desktop client.
 ///
@@ -84,4 +84,4 @@ private:
     bool m_inCall = false;
 };
 
-} // namespace dov
+} // namespace afterimage

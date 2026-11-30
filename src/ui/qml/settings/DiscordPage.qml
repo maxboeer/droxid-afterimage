@@ -2,7 +2,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import DiscordOverlay
+import DroxidAfterimage
 
 SettingsPage {
     id: page
@@ -96,7 +96,7 @@ SettingsPage {
     SectionHeader { text: qsTr("About") }
 
     SettingRow {
-        title: qsTr("Discord Overlay %1").arg(App.version)
+        title: qsTr("Droxid Afterimage %1").arg(App.version)
         description: qsTr("Overlay window technique: %1").arg(App.windowBackend)
     }
     SettingRow {

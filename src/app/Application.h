@@ -21,7 +21,7 @@
 class QAction;
 class QMenu;
 
-namespace dov {
+namespace afterimage {
 
 class OverlayWindow;
 
@@ -96,4 +96,4 @@ private:
     DiscordSource::Status m_lastStatus = DiscordSource::Status::Stopped;
 };
 
-} // namespace dov
+} // namespace afterimage

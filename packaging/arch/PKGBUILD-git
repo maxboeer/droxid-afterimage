@@ -4,12 +4,12 @@
 # Development package, built from the latest commit. Save as "PKGBUILD" in an
 # empty directory and run makepkg -si.
 
-pkgname=linux-discord-overlay-git
+pkgname=droxid-afterimage-git
 pkgver=0.1.0.r0.g0000000
 pkgrel=1
 pkgdesc="Shows the cameras and screen shares of a Discord voice call as a click-through overlay (development version)"
 arch=('x86_64' 'aarch64')
-url="https://github.com/maxboeer/linux-discord-overlay"
+url="https://github.com/maxboeer/droxid-afterimage"
 license=('GPL-3.0-or-later')
 depends=(
     'qt6-base'
@@ -24,8 +24,8 @@ depends=(
 )
 makedepends=('cmake' 'ninja' 'git')
 optdepends=('qqc2-desktop-style: native look of the settings window on KDE Plasma')
-provides=('linux-discord-overlay')
-conflicts=('linux-discord-overlay')
+provides=('droxid-afterimage')
+conflicts=('droxid-afterimage')
 source=("$pkgname::git+$url.git")
 sha256sums=('SKIP')
 

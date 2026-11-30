@@ -7,7 +7,7 @@
 #include <QTest>
 
 using namespace Qt::StringLiterals;
-using namespace dov;
+using namespace afterimage;
 
 namespace {
 

@@ -7,7 +7,7 @@
 #include <QString>
 #include <QVideoFrame>
 
-namespace dov {
+namespace afterimage {
 
 class VideoFeed;
 
@@ -45,4 +45,4 @@ private:
     QSet<QString> m_liveStreams;
 };
 
-} // namespace dov
+} // namespace afterimage

@@ -6,7 +6,7 @@
 #include <QTest>
 
 using namespace Qt::StringLiterals;
-using namespace dov;
+using namespace afterimage;
 
 namespace {
 
@@ -65,7 +65,7 @@ private Q_SLOTS:
 
         QVERIFY(installation.unconfigureDebugPort(&error));
         QVERIFY(!installation.isDebugPortConfigured());
-        QVERIFY(!read(installation.flagsFilePath()).contains("discord-overlay"_L1));
+        QVERIFY(!read(installation.flagsFilePath()).contains("droxid-afterimage"_L1));
     }
 
     void keepsTheUsersOwnFlags()

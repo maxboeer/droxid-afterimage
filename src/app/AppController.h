@@ -11,7 +11,7 @@
 class QJSEngine;
 class QQmlEngine;
 
-namespace dov {
+namespace afterimage {
 
 /// What the user interface needs to know about, and may ask of, the program
 /// and its surroundings, exposed to QML as the `App` singleton: the screens,
@@ -54,7 +54,7 @@ public:
 
     QString version() const;
     /// The command that starts this program, for texts that tell the user
-    /// what to bind to a key ("discord-overlay" or "flatpak run <id>").
+    /// what to bind to a key ("droxid-afterimage" or "flatpak run <id>").
     QString launchCommand() const;
 
     /// Name of the overlay window technique in use, for the "About" text.
@@ -115,4 +115,4 @@ private:
     bool m_settingsOpen = false;
 };
 
-} // namespace dov
+} // namespace afterimage

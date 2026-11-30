@@ -10,7 +10,7 @@
 
 #include <memory>
 
-namespace dov {
+namespace afterimage {
 
 /// Decodes the frames of many streams off the GUI thread.
 ///
@@ -48,4 +48,4 @@ private:
     QHash<QString, std::shared_ptr<Stream>> m_streams;
 };
 
-} // namespace dov
+} // namespace afterimage

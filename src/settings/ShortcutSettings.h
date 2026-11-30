@@ -3,7 +3,7 @@
 
 #include "settings/SettingsGroup.h"
 
-namespace dov {
+namespace afterimage {
 
 /// Keyboard shortcuts that work while any other application has the focus.
 /// Values are key sequences in QKeySequence::PortableText form; empty means
@@ -34,4 +34,4 @@ private:
     QString m_toggleOverlay = QStringLiteral("Meta+Alt+H");
 };
 
-} // namespace dov
+} // namespace afterimage

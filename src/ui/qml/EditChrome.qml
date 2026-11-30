@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import DiscordOverlay
+import DroxidAfterimage
 
 // What is drawn on top of the scene in edit mode: a frame around the tiles
 // for dragging them, a handle for resizing, and a small toolbar. It only

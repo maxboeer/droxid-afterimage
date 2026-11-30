@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Installs the packages needed to build Discord Overlay, for the distribution
+# Installs the packages needed to build Droxid Afterimage, for the distribution
 # this runs on. This file is the one place that lists them: the CI workflows
 # call it, and so can you.
 #
@@ -48,7 +48,7 @@ fi
 
 unsupported() {
     echo "install-build-deps.sh: $1" >&2
-    echo "Discord Overlay needs Qt 6.8 or newer. Install the equivalents of the packages" >&2
+    echo "Droxid Afterimage needs Qt 6.8 or newer. Install the equivalents of the packages" >&2
     echo "listed in this script by hand, or use the Flatpak." >&2
     exit 1
 }

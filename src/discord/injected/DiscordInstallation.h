@@ -7,7 +7,7 @@
 #include <optional>
 #include <vector>
 
-namespace dov {
+namespace afterimage {
 
 /// One way Discord can be installed on this machine.
 ///
@@ -98,4 +98,4 @@ private:
     QString m_binaryName;
 };
 
-} // namespace dov
+} // namespace afterimage

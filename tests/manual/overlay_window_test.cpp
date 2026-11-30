@@ -28,7 +28,7 @@
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
-using namespace dov;
+using namespace afterimage;
 
 namespace {
 
@@ -115,8 +115,8 @@ int main(int argc, char **argv)
 
     OverlayWindowFactory::prepareEnvironment(OverlayWindowFactory::backendFromName(backend));
     QGuiApplication app(argc, argv);
-    dov::UnixSignals signals;
-    QObject::connect(&signals, &dov::UnixSignals::terminationRequested, &app, [] {
+    afterimage::UnixSignals signals;
+    QObject::connect(&signals, &afterimage::UnixSignals::terminationRequested, &app, [] {
         std::puts("exiting");
         std::fflush(stdout);
         QCoreApplication::quit();

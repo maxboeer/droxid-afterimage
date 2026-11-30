@@ -7,7 +7,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -69,4 +69,4 @@ void UnixSignals::onActivated()
     Q_EMIT terminationRequested();
 }
 
-} // namespace dov
+} // namespace afterimage

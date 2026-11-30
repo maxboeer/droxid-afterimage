@@ -3,7 +3,7 @@
 
 #include "overlay/OverlayWindow.h"
 
-namespace dov {
+namespace afterimage {
 
 /// An ordinary decorated window showing the overlay scene. It is neither
 /// always-on-top nor click-through; it exists for development ("--backend
@@ -22,4 +22,4 @@ protected:
     void applyInteractive(bool interactive) override;
 };
 
-} // namespace dov
+} // namespace afterimage

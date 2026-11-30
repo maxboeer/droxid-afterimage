@@ -11,7 +11,7 @@
 
 using namespace Qt::StringLiterals;
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 
@@ -78,9 +78,9 @@ bool Autostart::setEnabled(bool enabled) const
     QSaveFile file(entryPath());
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    const QString entry = "[Desktop Entry]\nType=Application\nName=Discord Overlay\nExec="_L1 + exec + "\nIcon="_L1
+    const QString entry = "[Desktop Entry]\nType=Application\nName=Droxid Afterimage\nExec="_L1 + exec + "\nIcon="_L1
         + appinfo::id() + "\nX-GNOME-Autostart-enabled=true\n"_L1;
     return file.write(entry.toUtf8()) >= 0 && file.commit();
 }
 
-} // namespace dov
+} // namespace afterimage

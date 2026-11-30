@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Discord Overlay
+Name=Droxid Afterimage
 GenericName=Voice Call Overlay
 Comment=Shows the cameras and screen shares of a Discord voice call as a click-through overlay
-Exec=discord-overlay
-Icon=io.github.maxboeer.linux_discord_overlay
+Exec=droxid-afterimage
+Icon=io.github.maxboeer.droxid_afterimage
 Categories=Network;Chat;
 Keywords=discord;overlay;camera;video;call;voice;
 StartupNotify=false

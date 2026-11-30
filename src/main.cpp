@@ -36,7 +36,7 @@ QString backendArgument(int argc, char **argv)
             return QString::fromLocal8Bit(value.data(), qsizetype(value.size()));
         }
     }
-    return qEnvironmentVariable("DISCORD_OVERLAY_BACKEND");
+    return qEnvironmentVariable("DROXID_AFTERIMAGE_BACKEND");
 }
 
 /// True if the command line only asks for something that needs no window
@@ -57,7 +57,7 @@ bool worksWithoutDisplay(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
-    using dov::OverlayWindowFactory;
+    using afterimage::OverlayWindowFactory;
 
     std::unique_ptr<QCoreApplication> app;
     if (worksWithoutDisplay(argc, argv)) {
@@ -65,15 +65,15 @@ int main(int argc, char **argv)
     } else {
         OverlayWindowFactory::prepareEnvironment(OverlayWindowFactory::backendFromName(backendArgument(argc, argv)));
         app = std::make_unique<QApplication>(argc, argv);
-        QApplication::setApplicationDisplayName(u"Discord Overlay"_s);
-        QApplication::setDesktopFileName(dov::appinfo::id());
-        QApplication::setWindowIcon(QIcon::fromTheme(dov::appinfo::id(), QIcon(u":/discord-overlay/icon.svg"_s)));
+        QApplication::setApplicationDisplayName(u"Droxid Afterimage"_s);
+        QApplication::setDesktopFileName(afterimage::appinfo::id());
+        QApplication::setWindowIcon(QIcon::fromTheme(afterimage::appinfo::id(), QIcon(u":/droxid-afterimage/icon.svg"_s)));
         // The overlay window is unmapped whenever there is nothing to show,
         // so closing the last window must not end the program.
         QApplication::setQuitOnLastWindowClosed(false);
     }
-    QCoreApplication::setApplicationName(u"discord-overlay"_s);
-    QCoreApplication::setApplicationVersion(QStringLiteral(DOV_VERSION));
+    QCoreApplication::setApplicationName(u"droxid-afterimage"_s);
+    QCoreApplication::setApplicationVersion(QStringLiteral(AFTERIMAGE_VERSION));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(
@@ -112,9 +112,9 @@ int main(int argc, char **argv)
     }
 
     if (parser.isSet(u"setup"_s))
-        return dov::SetupCommand::configure();
+        return afterimage::SetupCommand::configure();
     if (parser.isSet(u"remove-setup"_s))
-        return dov::SetupCommand::remove();
+        return afterimage::SetupCommand::remove();
 
     // Commands for an overlay that is already running.
     const QString instanceName = parser.value(u"instance"_s);
@@ -123,15 +123,15 @@ int main(int argc, char **argv)
     for (const auto &[option, command] : remoteCommands) {
         if (!parser.isSet(option))
             continue;
-        if (dov::RemoteControl::send(command, instanceName))
+        if (afterimage::RemoteControl::send(command, instanceName))
             return 0;
-        QTextStream(stderr) << "Discord Overlay is not running.\n";
+        QTextStream(stderr) << "Droxid Afterimage is not running.\n";
         return 1;
     }
-    if (parser.isSet(u"settings"_s) && dov::RemoteControl::send(u"ShowSettings"_s, instanceName))
+    if (parser.isSet(u"settings"_s) && afterimage::RemoteControl::send(u"ShowSettings"_s, instanceName))
         return 0;
 
-    dov::Application::Options options;
+    afterimage::Application::Options options;
     options.sourceName = parser.value(u"source"_s);
     options.mockParticipants = parser.value(u"mock-participants"_s).toInt();
     options.startInEditMode = parser.isSet(u"edit"_s);
@@ -151,10 +151,10 @@ int main(int argc, char **argv)
     options.instanceName = instanceName;
 
     // There is no window to close, so make Ctrl+C and `kill` shut down cleanly.
-    dov::UnixSignals signals;
-    QObject::connect(&signals, &dov::UnixSignals::terminationRequested, app.get(), &QCoreApplication::quit);
+    afterimage::UnixSignals signals;
+    QObject::connect(&signals, &afterimage::UnixSignals::terminationRequested, app.get(), &QCoreApplication::quit);
 
-    dov::Application application(std::move(options));
+    afterimage::Application application(std::move(options));
     if (!application.start()) {
         QTextStream(stderr) << application.errorText() << '\n';
         return 2;

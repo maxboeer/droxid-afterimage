@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "overlay/WaylandGlobals.h"
 
-#ifdef DOV_HAVE_WAYLAND_CLIENT
+#ifdef AFTERIMAGE_HAVE_WAYLAND_CLIENT
 #include <wayland-client.h>
 
 #include <memory>
 #include <string_view>
 #endif
 
-namespace dov {
+namespace afterimage {
 
-#ifdef DOV_HAVE_WAYLAND_CLIENT
+#ifdef AFTERIMAGE_HAVE_WAYLAND_CLIENT
 
 namespace {
 
@@ -67,4 +67,4 @@ bool WaylandGlobals::isAdvertised(const char *)
 
 #endif
 
-} // namespace dov
+} // namespace afterimage

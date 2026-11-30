@@ -3,7 +3,7 @@
 
 #include <LayerShellQt/Window>
 
-namespace dov {
+namespace afterimage {
 
 LayerShellOverlayWindow::LayerShellOverlayWindow(QQmlEngine *engine)
     : OverlayWindow(engine)
@@ -21,9 +21,9 @@ void LayerShellOverlayWindow::platformSetup()
     // instead of an xdg-toplevel for this window.
     LayerShellQt::Window *layer = LayerShellQt::Window::get(this);
     layer->setLayer(LayerShellQt::Window::LayerOverlay);
-    layer->setScope(QStringLiteral("discord-overlay"));
+    layer->setScope(QStringLiteral("droxid-afterimage"));
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
-#ifdef DOV_LAYERSHELL_HAS_ACTIVATE_ON_SHOW
+#ifdef AFTERIMAGE_LAYERSHELL_HAS_ACTIVATE_ON_SHOW
     layer->setActivateOnShow(false);
 #endif
     // -1: neither reserve screen space nor be pushed around by panels.
@@ -62,7 +62,7 @@ void LayerShellOverlayWindow::applyPlacement(const OverlayPlacement &placement, 
     // The output is bound when the surface is created (on show()), from this
     // property if set, else from QWindow::screen(). Set it explicitly so the
     // choice does not depend on what Qt believes about the window's screen.
-#ifdef DOV_LAYERSHELL_HAS_SET_SCREEN
+#ifdef AFTERIMAGE_LAYERSHELL_HAS_SET_SCREEN
     layer->setScreen(targetScreen());
 #else
     // LayerShellQt before 6.6 has no such setter and binds the surface to
@@ -71,7 +71,7 @@ void LayerShellOverlayWindow::applyPlacement(const OverlayPlacement &placement, 
 #endif
     layer->setAnchors(anchors);
     layer->setMargins(margins);
-#ifdef DOV_LAYERSHELL_HAS_DESIRED_SIZE
+#ifdef AFTERIMAGE_LAYERSHELL_HAS_DESIRED_SIZE
     layer->setDesiredSize(size);
 #else
     // LayerShellQt before 6.4 sizes the surface from the window geometry.
@@ -79,4 +79,4 @@ void LayerShellOverlayWindow::applyPlacement(const OverlayPlacement &placement, 
 #endif
 }
 
-} // namespace dov
+} // namespace afterimage

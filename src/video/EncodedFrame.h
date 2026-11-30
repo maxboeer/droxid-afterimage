@@ -4,7 +4,7 @@
 #include <QByteArray>
 #include <QString>
 
-namespace dov {
+namespace afterimage {
 
 /// Wire codecs a source may deliver. The numeric values are part of the wire
 /// protocol between the injected agent and the overlay (see AgentServer.h);
@@ -22,4 +22,4 @@ struct EncodedFrame {
     QByteArray payload;
 };
 
-} // namespace dov
+} // namespace afterimage

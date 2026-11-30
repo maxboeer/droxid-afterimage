@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace dov {
+namespace afterimage {
 
 /// How a tile looks.
 class AppearanceSettings : public SettingsGroup
@@ -79,4 +79,4 @@ private:
     QColor m_tileColor{0x2b, 0x2d, 0x31};
 };
 
-} // namespace dov
+} // namespace afterimage

@@ -12,7 +12,7 @@
 using namespace Qt::StringLiterals;
 using namespace std::chrono_literals;
 
-namespace dov {
+namespace afterimage {
 
 namespace {
 Settings *s_instance = nullptr;
@@ -64,7 +64,7 @@ Settings *Settings::create(QQmlEngine *, QJSEngine *)
 QString Settings::defaultFilePath()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + "/discord-overlay/discord-overlay.conf"_L1;
+        + "/droxid-afterimage/droxid-afterimage.conf"_L1;
 }
 
 std::array<SettingsGroup *, 5> Settings::groups()
@@ -86,4 +86,4 @@ void Settings::flush()
         group->save(file);
 }
 
-} // namespace dov
+} // namespace afterimage

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.25)
-project(discord-overlay VERSION 0.1.0 LANGUAGES CXX)
+project(droxid-afterimage VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,7 +16,7 @@ include(GNUInstallDirs)
 
 # The reverse-DNS application ID: the name of the desktop entry, the icon, the
 # AppStream metadata, the D-Bus service and the Flatpak.
-set(DOV_APP_ID "io.github.maxboeer.linux_discord_overlay")
+set(AFTERIMAGE_APP_ID "io.github.maxboeer.droxid_afterimage")
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Multimedia Network WebSockets Widgets DBus)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -33,7 +33,7 @@ endif()
 
 # Everything except main() lives in a library, so the tests can link the real
 # code including the QML scene.
-qt_add_library(dov STATIC
+qt_add_library(afterimage STATIC
     src/app/AppController.cpp        src/app/AppController.h
     src/app/Application.cpp          src/app/Application.h
     src/app/Autostart.cpp            src/app/Autostart.h
@@ -80,44 +80,44 @@ qt_add_library(dov STATIC
 )
 
 if(LayerShellQt_FOUND)
-    target_sources(dov PRIVATE
+    target_sources(afterimage PRIVATE
         src/overlay/LayerShellOverlayWindow.cpp src/overlay/LayerShellOverlayWindow.h)
-    target_compile_definitions(dov PRIVATE DOV_HAVE_LAYERSHELL=1)
-    target_link_libraries(dov PRIVATE LayerShellQt::Interface)
+    target_compile_definitions(afterimage PRIVATE AFTERIMAGE_HAVE_LAYERSHELL=1)
+    target_link_libraries(afterimage PRIVATE LayerShellQt::Interface)
     # Older LayerShellQt (Debian 13: 6.3, Ubuntu 25.10: 6.4) lacks some setters
     # the overlay uses; LayerShellOverlayWindow.cpp falls back where it can.
     include(CheckCXXSourceCompiles)
     set(CMAKE_REQUIRED_LIBRARIES LayerShellQt::Interface)
-    function(dov_check_layershell_call name call)
+    function(afterimage_check_layershell_call name call)
         check_cxx_source_compiles("
             #include <LayerShellQt/Window>
             int main() { LayerShellQt::Window::get(nullptr)->${call}; }"
-            DOV_LAYERSHELL_HAS_${name})
-        if(DOV_LAYERSHELL_HAS_${name})
-            target_compile_definitions(dov PRIVATE DOV_LAYERSHELL_HAS_${name}=1)
+            AFTERIMAGE_LAYERSHELL_HAS_${name})
+        if(AFTERIMAGE_LAYERSHELL_HAS_${name})
+            target_compile_definitions(afterimage PRIVATE AFTERIMAGE_LAYERSHELL_HAS_${name}=1)
         endif()
     endfunction()
-    dov_check_layershell_call(DESIRED_SIZE "setDesiredSize(QSize())")
-    dov_check_layershell_call(SET_SCREEN "setScreen(nullptr)")
-    dov_check_layershell_call(ACTIVATE_ON_SHOW "setActivateOnShow(false)")
+    afterimage_check_layershell_call(DESIRED_SIZE "setDesiredSize(QSize())")
+    afterimage_check_layershell_call(SET_SCREEN "setScreen(nullptr)")
+    afterimage_check_layershell_call(ACTIVATE_ON_SHOW "setActivateOnShow(false)")
     unset(CMAKE_REQUIRED_LIBRARIES)
 endif()
 if(KF6GlobalAccel_FOUND)
-    target_sources(dov PRIVATE
+    target_sources(afterimage PRIVATE
         src/shortcuts/KdeGlobalShortcuts.cpp src/shortcuts/KdeGlobalShortcuts.h)
-    target_compile_definitions(dov PRIVATE DOV_HAVE_KGLOBALACCEL=1)
-    target_link_libraries(dov PRIVATE KF6::GlobalAccel)
+    target_compile_definitions(afterimage PRIVATE AFTERIMAGE_HAVE_KGLOBALACCEL=1)
+    target_link_libraries(afterimage PRIVATE KF6::GlobalAccel)
 endif()
 if(TARGET PkgConfig::WaylandClient)
-    target_compile_definitions(dov PRIVATE DOV_HAVE_WAYLAND_CLIENT=1)
-    target_link_libraries(dov PRIVATE PkgConfig::WaylandClient)
+    target_compile_definitions(afterimage PRIVATE AFTERIMAGE_HAVE_WAYLAND_CLIENT=1)
+    target_link_libraries(afterimage PRIVATE PkgConfig::WaylandClient)
 endif()
 
-qt_add_qml_module(dov
-    URI DiscordOverlay
+qt_add_qml_module(afterimage
+    URI DroxidAfterimage
     VERSION 1.0
     RESOURCE_PREFIX /qt/qml
-    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/DiscordOverlay
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/DroxidAfterimage
     DEPENDENCIES QtQuick QtMultimedia
     QML_FILES
         src/ui/qml/Main.qml
@@ -145,47 +145,47 @@ qt_add_qml_module(dov
 )
 
 # The script InjectedDiscordSource evaluates inside the Discord client.
-qt_add_resources(dov "agent"
-    PREFIX "/discord-overlay"
+qt_add_resources(afterimage "agent"
+    PREFIX "/droxid-afterimage"
     BASE src/discord/injected
     FILES src/discord/injected/agent.js)
 
 # The icon is also compiled in, so the tray icon works without installation.
-set_source_files_properties(data/icons/${DOV_APP_ID}.svg PROPERTIES QT_RESOURCE_ALIAS icon.svg)
-qt_add_resources(dov "icon"
-    PREFIX "/discord-overlay"
-    FILES data/icons/${DOV_APP_ID}.svg)
+set_source_files_properties(data/icons/${AFTERIMAGE_APP_ID}.svg PROPERTIES QT_RESOURCE_ALIAS icon.svg)
+qt_add_resources(afterimage "icon"
+    PREFIX "/droxid-afterimage"
+    FILES data/icons/${AFTERIMAGE_APP_ID}.svg)
 
-target_include_directories(dov PUBLIC
+target_include_directories(afterimage PUBLIC
     src
     # The generated QML type registration includes headers by bare file name.
     src/app src/ui src/settings)
-target_compile_definitions(dov PUBLIC
-    DOV_VERSION="${PROJECT_VERSION}"
-    DOV_APP_ID="${DOV_APP_ID}"
+target_compile_definitions(afterimage PUBLIC
+    AFTERIMAGE_VERSION="${PROJECT_VERSION}"
+    AFTERIMAGE_APP_ID="${AFTERIMAGE_APP_ID}"
     QT_NO_CAST_FROM_ASCII QT_NO_CAST_TO_ASCII QT_NO_KEYWORDS)
-target_compile_options(dov PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(afterimage PRIVATE -Wall -Wextra -Wpedantic)
 
 # Compiler hardening. Distribution build systems pass most of these themselves;
 # a plain CMake build (the .deb and .rpm packages, install.sh) would otherwise
 # go without. PUBLIC, so the executables and tests are built the same way.
-option(DOV_HARDENING "Build with compiler hardening flags" ON)
-if(DOV_HARDENING)
+option(AFTERIMAGE_HARDENING "Build with compiler hardening flags" ON)
+if(AFTERIMAGE_HARDENING)
     include(CheckCXXCompilerFlag)
     foreach(flag -fstack-protector-strong -fstack-clash-protection -fcf-protection)
-        string(MAKE_C_IDENTIFIER "DOV_COMPILER_HAS${flag}" supported)
+        string(MAKE_C_IDENTIFIER "AFTERIMAGE_COMPILER_HAS${flag}" supported)
         check_cxx_compiler_flag(${flag} ${supported})
         if(${supported})
-            target_compile_options(dov PUBLIC ${flag})
+            target_compile_options(afterimage PUBLIC ${flag})
         endif()
     endforeach()
     # Bounds checks in the standard library's containers and string functions.
     # _FORTIFY_SOURCE needs optimisation, and is undefined first because some
     # distributions define it with another level.
-    target_compile_definitions(dov PUBLIC _GLIBCXX_ASSERTIONS)
-    target_compile_options(dov PUBLIC $<$<NOT:$<CONFIG:Debug>>:-U_FORTIFY_SOURCE;-D_FORTIFY_SOURCE=3>)
+    target_compile_definitions(afterimage PUBLIC _GLIBCXX_ASSERTIONS)
+    target_compile_options(afterimage PUBLIC $<$<NOT:$<CONFIG:Debug>>:-U_FORTIFY_SOURCE;-D_FORTIFY_SOURCE=3>)
 endif()
-target_link_libraries(dov PUBLIC
+target_link_libraries(afterimage PUBLIC
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Multimedia Qt6::Network Qt6::WebSockets
     Qt6::Widgets Qt6::DBus)
 
@@ -193,29 +193,29 @@ target_link_libraries(dov PUBLIC
 # are loaded at run time, and the Qt of Debian and Ubuntu has no link targets
 # for them, which would make the scan warn about every module once per
 # executable.
-function(dov_skip_qml_import_scan target)
+function(afterimage_skip_qml_import_scan target)
     if(QT6_IS_SHARED_LIBS_BUILD)
         set_target_properties(${target} PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN TRUE)
     endif()
 endfunction()
 
-qt_add_executable(discord-overlay src/main.cpp)
-dov_skip_qml_import_scan(discord-overlay)
-target_compile_options(discord-overlay PRIVATE -Wall -Wextra -Wpedantic)
-# dovplugin carries the QML module's types and files of the static library.
-target_link_libraries(discord-overlay PRIVATE dov dovplugin)
+qt_add_executable(droxid-afterimage src/main.cpp)
+afterimage_skip_qml_import_scan(droxid-afterimage)
+target_compile_options(droxid-afterimage PRIVATE -Wall -Wextra -Wpedantic)
+# afterimageplugin carries the QML module's types and files of the static library.
+target_link_libraries(droxid-afterimage PRIVATE afterimage afterimageplugin)
 
-install(TARGETS discord-overlay RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES data/${DOV_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES data/${DOV_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
-install(FILES data/icons/${DOV_APP_ID}.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/linux-discord-overlay)
+install(TARGETS droxid-afterimage RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES data/${AFTERIMAGE_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/${AFTERIMAGE_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES data/icons/${AFTERIMAGE_APP_ID}.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/droxid-afterimage)
 
-option(DOV_BUILD_MANUAL_TESTS "Build the manual test programs under tests/manual" OFF)
-if(DOV_BUILD_MANUAL_TESTS)
+option(AFTERIMAGE_BUILD_MANUAL_TESTS "Build the manual test programs under tests/manual" OFF)
+if(AFTERIMAGE_BUILD_MANUAL_TESTS)
     qt_add_executable(overlay-window-test tests/manual/overlay_window_test.cpp)
-    dov_skip_qml_import_scan(overlay-window-test)
-    target_link_libraries(overlay-window-test PRIVATE dov)
+    afterimage_skip_qml_import_scan(overlay-window-test)
+    target_link_libraries(overlay-window-test PRIVATE afterimage)
     qt_add_executable(fullscreen-window-test tests/manual/fullscreen_window_test.cpp)
     target_link_libraries(fullscreen-window-test PRIVATE Qt6::Core Qt6::Gui)
 endif()
@@ -226,10 +226,10 @@ if(BUILD_TESTING)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test QuickTest)
 
-    function(dov_add_test name)
+    function(afterimage_add_test name)
         qt_add_executable(${name} tests/auto/${name}.cpp)
-        dov_skip_qml_import_scan(${name})
-        target_link_libraries(${name} PRIVATE dov dovplugin Qt6::Test)
+        afterimage_skip_qml_import_scan(${name})
+        target_link_libraries(${name} PRIVATE afterimage afterimageplugin Qt6::Test)
         add_test(NAME ${name} COMMAND ${name})
         # No display server, and the user's config directory is redirected
         # into the build tree.
@@ -237,14 +237,14 @@ if(BUILD_TESTING)
             "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/test-config")
     endfunction()
 
-    dov_add_test(tst_tilemodel)
-    dov_add_test(tst_discordinstallation)
-    dov_add_test(tst_agentserver)
-    dov_add_test(tst_framedecodepipeline)
-    dov_add_test(tst_settings)
-    dov_add_test(tst_autostart)
-    dov_add_test(tst_editmode)
-    dov_add_test(tst_remotecontrol)
+    afterimage_add_test(tst_tilemodel)
+    afterimage_add_test(tst_discordinstallation)
+    afterimage_add_test(tst_agentserver)
+    afterimage_add_test(tst_framedecodepipeline)
+    afterimage_add_test(tst_settings)
+    afterimage_add_test(tst_autostart)
+    afterimage_add_test(tst_editmode)
+    afterimage_add_test(tst_remotecontrol)
 endif()
 
 # === Packaging =============================================================
@@ -255,19 +255,19 @@ endif()
 
 # Full RELRO, which distribution toolchains do by default but a plain build
 # does not (lintian: hardening-no-bindnow).
-target_link_options(discord-overlay PRIVATE -Wl,-z,relro,-z,now)
+target_link_options(droxid-afterimage PRIVATE -Wl,-z,relro,-z,now)
 # qt_standard_project_setup() gives the installed binary $ORIGIN-relative run
 # paths; the system Qt is found through the system library path.
-set_target_properties(discord-overlay PROPERTIES INSTALL_RPATH "")
-install(FILES data/discord-overlay.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+set_target_properties(droxid-afterimage PROPERTIES INSTALL_RPATH "")
+install(FILES data/droxid-afterimage.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 
-set(CPACK_PACKAGE_NAME "linux-discord-overlay")
+set(CPACK_PACKAGE_NAME "droxid-afterimage")
 set(CPACK_PACKAGE_VENDOR "maxboeer")
 set(CPACK_PACKAGE_CONTACT "maxboeer <maxboeer@users.noreply.github.com>")
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/maxboeer/linux-discord-overlay")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/maxboeer/droxid-afterimage")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "See the cameras of your voice call on top of your game")
 # Wrapped at 80 columns because that is what the Debian description wants.
-set(CPACK_PACKAGE_DESCRIPTION [[Discord Overlay shows the cameras and screen shares of everyone in your
+set(CPACK_PACKAGE_DESCRIPTION [[Droxid Afterimage shows the cameras and screen shares of everyone in your
 Discord voice call as small tiles on top of whatever you are doing, including
 full-screen games. The tiles are transparent to the mouse, so they never get in
 the way. It works on KDE Plasma, Sway, Hyprland and other Wayland desktops with

@@ -3,7 +3,7 @@
 
 #include "overlay/OverlayWindow.h"
 
-namespace dov {
+namespace afterimage {
 
 /// Overlay for Wayland compositors implementing wlr-layer-shell
 /// (zwlr_layer_shell_v1): KDE Plasma (KWin), Sway, Hyprland, niri, COSMIC,
@@ -26,4 +26,4 @@ protected:
     void applyInteractive(bool interactive) override;
 };
 
-} // namespace dov
+} // namespace afterimage

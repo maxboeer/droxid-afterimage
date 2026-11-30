@@ -3,12 +3,12 @@
 #
 # Release package, built from a tagged version.
 
-pkgname=linux-discord-overlay
+pkgname=droxid-afterimage
 pkgver=0.1.0
 pkgrel=1
 pkgdesc="Shows the cameras and screen shares of a Discord voice call as a click-through overlay"
 arch=('x86_64' 'aarch64')
-url="https://github.com/maxboeer/linux-discord-overlay"
+url="https://github.com/maxboeer/droxid-afterimage"
 license=('GPL-3.0-or-later')
 depends=(
     'qt6-base'

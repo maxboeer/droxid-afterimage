@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "overlay/PlainOverlayWindow.h"
 
-namespace dov {
+namespace afterimage {
 
 PlainOverlayWindow::PlainOverlayWindow(QQmlEngine *engine)
     : OverlayWindow(engine)
@@ -30,4 +30,4 @@ void PlainOverlayWindow::applyInteractive(bool)
     // Always interactive; an ordinary window has to be movable and closable.
 }
 
-} // namespace dov
+} // namespace afterimage

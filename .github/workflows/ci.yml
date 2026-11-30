@@ -36,7 +36,7 @@ jobs:
           cmake -S . -B build -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DBUILD_TESTING=ON
-          -DDOV_BUILD_MANUAL_TESTS=ON
+          -DAFTERIMAGE_BUILD_MANUAL_TESTS=ON
 
       - name: Build
         run: cmake --build build

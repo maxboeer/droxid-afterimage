@@ -1,4 +1,6 @@
-# Discord Overlay for Linux
+# Droxid Afterimage
+
+A camera overlay for Discord voice calls on Linux.
 
 See the cameras and screen shares of everyone in your Discord voice call as
 small tiles on top of whatever you are doing, including fullscreen games. The
@@ -42,48 +44,48 @@ version in a browser does not work), and a desktop from the
 
 ### Flatpak (any distribution)
 
-Download `linux-discord-overlay.flatpak` from the
-[latest release](https://github.com/maxboeer/linux-discord-overlay/releases/latest)
+Download `droxid-afterimage.flatpak` from the
+[latest release](https://github.com/maxboeer/droxid-afterimage/releases/latest)
 and install it:
 
-    flatpak install --user linux-discord-overlay.flatpak
+    flatpak install --user droxid-afterimage.flatpak
 
-It appears in your application menu as *Discord Overlay*. This is the way to go
+It appears in your application menu as *Droxid Afterimage*. This is the way to go
 on distributions whose own Qt is older than 6.8, such as Ubuntu 24.04.
 
 ### Arch Linux, Manjaro, EndeavourOS
 
 Build the package with the provided PKGBUILD (an AUR package is planned):
 
-    git clone https://github.com/maxboeer/linux-discord-overlay.git
-    cd linux-discord-overlay/packaging/arch
+    git clone https://github.com/maxboeer/droxid-afterimage.git
+    cd droxid-afterimage/packaging/arch
     cp PKGBUILD-git PKGBUILD
     makepkg -si
 
 ### Debian, Ubuntu
 
 Download the `.deb` for your release from the
-[latest release](https://github.com/maxboeer/linux-discord-overlay/releases/latest)
+[latest release](https://github.com/maxboeer/droxid-afterimage/releases/latest)
 and install it:
 
-    sudo apt install ./linux-discord-overlay_*.deb
+    sudo apt install ./droxid-afterimage_*.deb
 
 ### Fedora, openSUSE
 
 Download the `.rpm` for your release from the
-[latest release](https://github.com/maxboeer/linux-discord-overlay/releases/latest)
+[latest release](https://github.com/maxboeer/droxid-afterimage/releases/latest)
 and install it:
 
-    sudo dnf install ./linux-discord-overlay-*.rpm       # Fedora
-    sudo zypper install ./linux-discord-overlay-*.rpm    # openSUSE
+    sudo dnf install ./droxid-afterimage-*.rpm       # Fedora
+    sudo zypper install ./droxid-afterimage-*.rpm    # openSUSE
 
 ### Any other distribution: build from source
 
 The install script installs the build dependencies with your package manager,
 builds, and installs into `/usr/local`:
 
-    git clone https://github.com/maxboeer/linux-discord-overlay.git
-    cd linux-discord-overlay
+    git clone https://github.com/maxboeer/droxid-afterimage.git
+    cd droxid-afterimage
     ./install.sh
 
 `./install.sh --user` installs into `~/.local` instead, `./install.sh
@@ -92,7 +94,7 @@ needs Qt 6.8 or newer; on older distributions use the Flatpak.
 
 ## First start
 
-1. Start **Discord Overlay** from your application menu. An icon appears in the
+1. Start **Droxid Afterimage** from your application menu. An icon appears in the
    system tray.
 2. Right-click the tray icon and choose **Settings…**. On the **Discord** page,
    click **Set up Discord**.
@@ -132,11 +134,11 @@ them on the *Shortcuts & start-up* page or in System Settings.
 On other desktops, bind these commands to keys in your desktop's own keyboard
 settings. They talk to the running overlay:
 
-    discord-overlay --toggle-edit
-    discord-overlay --toggle
+    droxid-afterimage --toggle-edit
+    droxid-afterimage --toggle
 
-(With the Flatpak, write `flatpak run io.github.maxboeer.linux_discord_overlay`
-instead of `discord-overlay`.)
+(With the Flatpak, write `flatpak run io.github.maxboeer.droxid_afterimage`
+instead of `droxid-afterimage`.)
 
 ### Good to know
 
@@ -160,7 +162,7 @@ Tested with the Discord Flatpak (stable). Discord from a distribution package
 is supported by the same code but has not been tested.
 
 If you try it on one of the untested combinations, a short report in the
-[issues](https://github.com/maxboeer/linux-discord-overlay/issues) is very
+[issues](https://github.com/maxboeer/droxid-afterimage/issues) is very
 welcome, whether it works or not.
 
 ## Troubleshooting
@@ -173,12 +175,12 @@ Discord's flags file from inside the sandbox: add the line
 `--remote-debugging-port=0` to `~/.config/discord-flags.conf` yourself.
 
 **Tiles show avatars but no video.** Check that the person's video shows in
-Discord itself. Then start the overlay from a terminal with `discord-overlay
+Discord itself. Then start the overlay from a terminal with `droxid-afterimage
 --verbose` and look for lines containing `could not capture` or `no frames`.
 
 **Nothing works after a Discord update.** The overlay depends on internals of
 the Discord app, which can change. Please open an issue with the output of
-`discord-overlay --verbose`; `discord-overlay --self-test` (a generated test
+`droxid-afterimage --verbose`; `droxid-afterimage --self-test` (a generated test
 video sent through Discord) helps to tell where it breaks.
 
 **The tiles hide something I need to click.** They let clicks through, but they
@@ -192,10 +194,10 @@ Started from the menu, they go to the journal: `journalctl --user -f`.
 
 First remove the Discord setup on the *Discord* page of the settings window
 (*Remove setup*) and restart Discord. Then remove the program the way you
-installed it: `flatpak uninstall io.github.maxboeer.linux_discord_overlay`,
+installed it: `flatpak uninstall io.github.maxboeer.droxid_afterimage`,
 your package manager, or `./install.sh --uninstall`. Your settings are in
-`~/.config/discord-overlay` (Flatpak:
-`~/.var/app/io.github.maxboeer.linux_discord_overlay`).
+`~/.config/droxid-afterimage` (Flatpak:
+`~/.var/app/io.github.maxboeer.droxid_afterimage`).
 
 ## Contributing and documentation
 
@@ -212,7 +214,7 @@ Bug reports and pull requests are welcome; see
 
 ## Licence
 
-Discord Overlay is free software, licensed under the
+Droxid Afterimage is free software, licensed under the
 [GNU General Public License, version 3 or later](LICENSE).
 
 Discord is a trademark of Discord Inc. This project is not affiliated with,

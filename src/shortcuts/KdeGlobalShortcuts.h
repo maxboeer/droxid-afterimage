@@ -8,7 +8,7 @@
 #include <map>
 #include <memory>
 
-namespace dov {
+namespace afterimage {
 
 /// Global shortcuts on KDE Plasma (Wayland and X11) through KGlobalAccel.
 /// The shortcuts also appear in System Settings > Shortcuts, where the user
@@ -29,4 +29,4 @@ private:
     std::map<QString, std::unique_ptr<QAction>> m_actions;
 };
 
-} // namespace dov
+} // namespace afterimage

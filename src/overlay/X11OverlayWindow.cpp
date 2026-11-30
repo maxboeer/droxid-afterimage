@@ -3,7 +3,7 @@
 
 #include <QScreen>
 
-namespace dov {
+namespace afterimage {
 
 X11OverlayWindow::X11OverlayWindow(QQmlEngine *engine)
     : OverlayWindow(engine)
@@ -41,4 +41,4 @@ void X11OverlayWindow::applyPlacement(const OverlayPlacement &placement, const Q
     setPosition(x, y);
 }
 
-} // namespace dov
+} // namespace afterimage

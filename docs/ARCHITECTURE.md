@@ -1,6 +1,6 @@
 # Architecture
 
-This document explains how Discord Overlay is put together: the parts, how
+This document explains how Droxid Afterimage is put together: the parts, how
 data flows between them, and where to add things. For building and testing see
 [DEVELOPMENT.md](DEVELOPMENT.md); for packages see [PACKAGING.md](PACKAGING.md).
 
@@ -16,7 +16,7 @@ decodes the frames and draws them in a transparent, click-through window that
 the compositor keeps above everything else.
 
 ```
- Discord client (Chromium)                    discord-overlay
+ Discord client (Chromium)                    droxid-afterimage
 ┌───────────────────────────┐   DevTools    ┌──────────────────────────────┐
 │ main window               │◄──(inject)────│ InjectedDiscordSource        │
 │  ┌─────────────────────┐  │               │  DevToolsClient              │
@@ -45,8 +45,8 @@ the compositor keeps above everything else.
 | `src/ui/` | `TileModel`, `VideoFeed`, `SettingsWindow`; QML for the overlay scene (`qml/`) and the settings window (`qml/settings/`) |
 | `src/app/` | `Application` (composition root), `OverlayController` and `AppController` (what QML talks to), `RemoteControl`, `Autostart`, `SetupCommand`, `UnixSignals` |
 
-Everything except `main()` is compiled into the static library `dov`, so tests
-link the real code including the QML module `DiscordOverlay`.
+Everything except `main()` is compiled into the static library `afterimage`, so tests
+link the real code including the QML module `DroxidAfterimage`.
 
 ## The abstractions and their implementations
 
@@ -98,7 +98,7 @@ Two details that are easy to get wrong:
 A Wayland client cannot grab keys; it has to ask the desktop.
 `KdeGlobalShortcuts` does that through KGlobalAccel. Where there is no backend,
 the same actions are reachable through `RemoteControl` (see below), so users
-bind `discord-overlay --toggle-edit` in their desktop's own shortcut settings.
+bind `droxid-afterimage --toggle-edit` in their desktop's own shortcut settings.
 
 ### `DiscordInstallation`: where a packaging keeps Discord's files
 
@@ -244,7 +244,7 @@ settings window does.
 ## Running instance and remote commands
 
 `RemoteControl` registers the application ID as a D-Bus name on the session
-bus. That makes the overlay single-instance and lets `discord-overlay
+bus. That makes the overlay single-instance and lets `droxid-afterimage
 --toggle-edit`, `--toggle`, `--settings` and `--quit` reach the running one.
 
 ## Extending
