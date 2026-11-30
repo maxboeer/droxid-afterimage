@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "debian:13", generator: DEB, pattern: "*.deb" }
+          - { image: "ubuntu:26.04", generator: DEB, pattern: "*.deb" }
+          - { image: "fedora:44", generator: RPM, pattern: "*.rpm" }
+          - { image: "fedora:43", generator: RPM, pattern: "*.rpm" }
+          - { image: "opensuse/tumbleweed", generator: RPM, pattern: "*.rpm" }
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: sh packaging/install-build-deps.sh --runtime
+
+      # The packages install into /usr, so the build is configured for it.
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_INSTALL_PREFIX=/usr
+          -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package
+        run: cpack -G ${{ matrix.generator }}
+        working-directory: build
+
+      # The image name contains a slash, which artifact names do not allow.
+      - name: Artifact name
+        id: artifact
+        run: echo "name=package-$(echo '${{ matrix.image }}' | tr '/:' '--')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: build/${{ matrix.pattern }}
+          if-no-files-found: error
+
+  # The artifact is named "package-flatpak"; the release job collects every
+  # artifact whose name starts with "package-".
+  flatpak:
+    name: Flatpak
+    uses: ./.github/workflows/flatpak.yml
+
+  release:
+    name: Publish release
+    needs: [package, flatpak]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches the version in CMakeLists.txt
+        run: |
+          version=$(sed -n 's/^project(discord-overlay VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match project version $version" >&2
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          generate_release_notes: true

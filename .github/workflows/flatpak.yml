@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Flatpak
+
+# Builds the single-file Flatpak bundle. Run by hand from the Actions page to
+# try a branch, and called by the release workflow for tags.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  APP_ID: io.github.maxboeer.linux_discord_overlay
+  FLATHUB: https://dl.flathub.org/repo/flathub.flatpakrepo
+
+jobs:
+  bundle:
+    name: Build the Flatpak bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the Flatpak tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub "$FLATHUB"
+
+      # The runtime and SDK named in the manifest are fetched from Flathub.
+      # rofiles-fuse is an optimisation that needs FUSE, which a hosted runner
+      # does not reliably offer.
+      - name: Build
+        run: >
+          flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse
+          --force-clean --repo=build-flatpak-repo build-flatpak
+          "packaging/flatpak/$APP_ID.yml"
+
+      # --runtime-repo lets "flatpak install" of the bundle find the KDE
+      # runtime on machines that have not set up Flathub yet.
+      - name: Bundle
+        run: >
+          flatpak build-bundle --runtime-repo="$FLATHUB"
+          build-flatpak-repo linux-discord-overlay.flatpak "$APP_ID"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-flatpak
+          path: linux-discord-overlay.flatpak
+          if-no-files-found: error
