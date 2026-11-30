@@ -88,6 +88,20 @@ qt_add_qml_module(dov
         src/ui/qml/Avatar.qml
         src/ui/qml/StatusBadge.qml
         src/ui/qml/settings/SettingsWindow.qml
+        src/ui/qml/settings/SettingsPage.qml
+        src/ui/qml/settings/SettingRow.qml
+        src/ui/qml/settings/SectionHeader.qml
+        src/ui/qml/settings/ValueSlider.qml
+        src/ui/qml/settings/PixelSpinBox.qml
+        src/ui/qml/settings/ColorChoice.qml
+        src/ui/qml/settings/CornerPicker.qml
+        src/ui/qml/settings/ShortcutField.qml
+        src/ui/qml/settings/PositionPage.qml
+        src/ui/qml/settings/AppearancePage.qml
+        src/ui/qml/settings/PeoplePage.qml
+        src/ui/qml/settings/VideoPage.qml
+        src/ui/qml/settings/ShortcutsPage.qml
+        src/ui/qml/settings/DiscordPage.qml
 )
 
 # The script InjectedDiscordSource evaluates inside the Discord client.

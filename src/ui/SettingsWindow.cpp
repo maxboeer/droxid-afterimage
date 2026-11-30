@@ -1,15 +1,37 @@
 #include "ui/SettingsWindow.h"
 
+#include <QFile>
 #include <QLoggingCategory>
 #include <QQmlComponent>
 #include <QQmlEngine>
+#include <QQuickStyle>
 #include <QQuickWindow>
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
 Q_DECLARE_LOGGING_CATEGORY(lcApp)
 
 namespace dov {
+
+namespace {
+
+/// The native-looking KDE style when it is installed, otherwise Fusion, which
+/// follows the system palette everywhere. Must run before the first Qt Quick
+/// Controls item exists; the overlay itself uses none. An explicit choice
+/// through QT_QUICK_CONTROLS_STYLE is left alone.
+void selectControlsStyle(const QQmlEngine *engine)
+{
+    if (!qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
+        return;
+    const auto paths = engine->importPathList();
+    const bool kdeInstalled = std::any_of(paths.begin(), paths.end(), [](const QString &path) {
+        return QFile::exists(path + u"/org/kde/desktop/qmldir"_s);
+    });
+    QQuickStyle::setStyle(kdeInstalled ? u"org.kde.desktop"_s : u"Fusion"_s);
+}
+
+} // namespace
 
 SettingsWindow::SettingsWindow(QQmlEngine *engine, QObject *parent)
     : QObject(parent)
@@ -30,6 +52,8 @@ bool SettingsWindow::isOpen() const
 void SettingsWindow::show()
 {
     if (!m_window) {
+        static const bool styleSelected = (selectControlsStyle(m_engine), true);
+        Q_UNUSED(styleSelected)
         QQmlComponent component(m_engine);
         component.loadFromModule("DiscordOverlay", "SettingsWindow");
         m_window = qobject_cast<QQuickWindow *>(component.create());
