@@ -1,0 +1,104 @@
+#include "app/Application.h"
+#include "app/SetupCommand.h"
+#include "core/Settings.h"
+#include "overlay/OverlayWindowFactory.h"
+
+#include <QApplication>
+#include <QCommandLineParser>
+#include <QScreen>
+#include <QTextStream>
+
+#include <csignal>
+#include <cstring>
+
+using namespace Qt::StringLiterals;
+
+namespace {
+
+/// The overlay backend decides which Qt platform plugin is loaded, so this one
+/// option has to be read before QApplication (and its parser) can exist.
+QString backendArgument(int argc, char **argv)
+{
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--backend") == 0 && i + 1 < argc)
+            return QString::fromLocal8Bit(argv[i + 1]);
+        if (std::strncmp(argv[i], "--backend=", 10) == 0)
+            return QString::fromLocal8Bit(argv[i] + 10);
+    }
+    return qEnvironmentVariable("DISCORD_OVERLAY_BACKEND");
+}
+
+} // namespace
+
+int main(int argc, char **argv)
+{
+    using dov::OverlayWindowFactory;
+    OverlayWindowFactory::prepareEnvironment(OverlayWindowFactory::backendFromName(backendArgument(argc, argv)));
+
+    QApplication app(argc, argv);
+    QApplication::setApplicationName(u"discord-overlay"_s);
+    QApplication::setApplicationDisplayName(u"Discord Overlay"_s);
+    QApplication::setApplicationVersion(QStringLiteral(DOV_VERSION));
+    QApplication::setDesktopFileName(u"discord-overlay"_s);
+    // The overlay window is unmapped whenever nobody is in a call.
+    QApplication::setQuitOnLastWindowClosed(false);
+
+    QCommandLineParser parser;
+    parser.setApplicationDescription(
+        u"Shows the cameras and screen shares of a Discord voice call as a click-through overlay."_s);
+    parser.addHelpOption();
+    parser.addVersionOption();
+    parser.addOptions({
+        {u"backend"_s, u"Overlay window technique: auto, layer-shell, x11, window."_s, u"name"_s, u"auto"_s},
+        {u"source"_s, u"Where call data comes from: discord, mock."_s, u"name"_s, u"discord"_s},
+        {u"mock-participants"_s, u"Number of fake participants for --source mock."_s, u"count"_s, u"5"_s},
+        {u"edit"_s, u"Start with the overlay accepting mouse input."_s},
+        {u"setup"_s, u"Make Discord start with the DevTools port the overlay needs, then exit."_s},
+        {u"remove-setup"_s, u"Undo --setup, then exit."_s},
+        {u"debug-port"_s, u"Connect to Discord's DevTools on this port instead of detecting it."_s, u"port"_s},
+        {u"self-test"_s, u"Show a generated test video from inside Discord instead of the real call."_s},
+        {u"verbose"_s, u"Log capture statistics and details."_s},
+        {u"no-background-video"_s, u"Do not keep Discord receiving video while its window is hidden."_s},
+        {u"list-screens"_s, u"Print the names of the connected screens and exit."_s},
+    });
+    dov::Settings::addCommandLineOptions(parser);
+    parser.process(app);
+
+    if (parser.isSet(u"list-screens"_s)) {
+        QTextStream out(stdout);
+        const auto screens = QGuiApplication::screens();
+        for (const QScreen *screen : screens) {
+            const QRect g = screen->geometry();
+            out << screen->name() << "  " << g.width() << 'x' << g.height() << '+' << g.x() << '+' << g.y()
+                << (screen == QGuiApplication::primaryScreen() ? "  (primary)" : "") << '\n';
+        }
+        return 0;
+    }
+
+    if (parser.isSet(u"setup"_s))
+        return dov::SetupCommand::configure();
+    if (parser.isSet(u"remove-setup"_s))
+        return dov::SetupCommand::remove();
+
+    dov::Settings settings = dov::Settings::load();
+    settings.applyCommandLine(parser);
+
+    dov::Application::Options options;
+    options.sourceName = parser.value(u"source"_s);
+    options.mockParticipants = parser.value(u"mock-participants"_s).toInt();
+    options.startInEditMode = parser.isSet(u"edit"_s);
+    if (parser.isSet(u"debug-port"_s))
+        options.discord.debugPort = parser.value(u"debug-port"_s).toUShort();
+    options.discord.selfTest = parser.isSet(u"self-test"_s);
+    options.discord.verbose = parser.isSet(u"verbose"_s);
+    options.discord.keepVideoWhileHidden = !parser.isSet(u"no-background-video"_s);
+
+    // There is no window to close, so make Ctrl+C and `kill` shut down cleanly.
+    std::signal(SIGINT, [](int) { QCoreApplication::quit(); });
+    std::signal(SIGTERM, [](int) { QCoreApplication::quit(); });
+
+    dov::Application application(std::move(settings), std::move(options));
+    if (!application.start())
+        return 2;
+    return QApplication::exec();
+}

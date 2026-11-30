@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Discord Overlay
+Comment=Shows the cameras of a Discord voice call as a click-through overlay
+Exec=discord-overlay
+Icon=camera-web
+Categories=Network;Utility;
+StartupNotify=false
