@@ -3,3 +3,5 @@
 /.idea/
 CMakeUserPresets.json
 compile_commands.json
+/.flatpak-builder/
+*.flatpak
