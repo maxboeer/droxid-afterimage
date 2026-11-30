@@ -21,6 +21,7 @@ CMake options:
 |---|---|---|
 | `BUILD_TESTING` | `OFF` | Build the automated tests |
 | `DOV_BUILD_MANUAL_TESTS` | `OFF` | Build the window test programs in `tests/manual/` |
+| `DOV_HARDENING` | `ON` | Stack protector, stack clash and control-flow protection, checked standard library containers, `_FORTIFY_SOURCE` |
 
 Missing optional libraries only remove the feature they provide; the configure
 output says which were found.

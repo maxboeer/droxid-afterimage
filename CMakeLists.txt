@@ -165,6 +165,26 @@ target_compile_definitions(dov PUBLIC
     DOV_APP_ID="${DOV_APP_ID}"
     QT_NO_CAST_FROM_ASCII QT_NO_CAST_TO_ASCII QT_NO_KEYWORDS)
 target_compile_options(dov PRIVATE -Wall -Wextra -Wpedantic)
+
+# Compiler hardening. Distribution build systems pass most of these themselves;
+# a plain CMake build (the .deb and .rpm packages, install.sh) would otherwise
+# go without. PUBLIC, so the executables and tests are built the same way.
+option(DOV_HARDENING "Build with compiler hardening flags" ON)
+if(DOV_HARDENING)
+    include(CheckCXXCompilerFlag)
+    foreach(flag -fstack-protector-strong -fstack-clash-protection -fcf-protection)
+        string(MAKE_C_IDENTIFIER "DOV_COMPILER_HAS${flag}" supported)
+        check_cxx_compiler_flag(${flag} ${supported})
+        if(${supported})
+            target_compile_options(dov PUBLIC ${flag})
+        endif()
+    endforeach()
+    # Bounds checks in the standard library's containers and string functions.
+    # _FORTIFY_SOURCE needs optimisation, and is undefined first because some
+    # distributions define it with another level.
+    target_compile_definitions(dov PUBLIC _GLIBCXX_ASSERTIONS)
+    target_compile_options(dov PUBLIC $<$<NOT:$<CONFIG:Debug>>:-U_FORTIFY_SOURCE;-D_FORTIFY_SOURCE=3>)
+endif()
 target_link_libraries(dov PUBLIC
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Multimedia Qt6::Network Qt6::WebSockets
     Qt6::Widgets Qt6::DBus)
