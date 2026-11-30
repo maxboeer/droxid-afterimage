@@ -22,8 +22,9 @@ namespace dov {
 ///
 /// Settings are organised in groups (see SettingsGroup). Every change is
 /// applied immediately by whoever listens to the group, and written to the
-/// config file shortly afterwards; there is no "apply" step and the file never
-/// has to be edited by hand.
+/// config file shortly afterwards; there is no "apply" step and no need to
+/// edit the file by hand (a hand-edited file is read, with its values clamped
+/// like any others).
 class Settings : public QObject
 {
     Q_OBJECT
@@ -35,15 +36,18 @@ class Settings : public QObject
     Q_PROPERTY(dov::VideoSettings *video READ video CONSTANT FINAL)
     Q_PROPERTY(dov::ShortcutSettings *shortcuts READ shortcuts CONSTANT FINAL)
 public:
-    /// Loads @p filePath if it exists. Deliberately not default-constructible:
-    /// the QML engine must use create() instead of making its own instance.
+    /// Loads @p filePath if it exists. Not default-constructible on purpose:
+    /// a default-constructible QML singleton type is instantiated by the QML
+    /// engine itself, which would bypass create() and the instance owned by
+    /// the application.
     explicit Settings(const QString &filePath, QObject *parent = nullptr);
     ~Settings() override;
 
     /// Hands the application's instance to the QML engine (QML_SINGLETON hook).
     static Settings *create(QQmlEngine *qmlEngine, QJSEngine *jsEngine);
 
-    /// ~/.config/discord-overlay/discord-overlay.conf
+    /// $XDG_CONFIG_HOME/discord-overlay/discord-overlay.conf, normally under
+    /// ~/.config. The --config option overrides it.
     static QString defaultFilePath();
     QString filePath() const { return m_filePath; }
 

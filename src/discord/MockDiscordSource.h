@@ -12,7 +12,8 @@ namespace dov {
 /// A fake call for developing and testing the overlay without Discord:
 /// a configurable number of participants, some with animated "camera"
 /// pictures, one with a screen share, who take turns speaking and now and
-/// then join, leave or toggle their camera.
+/// then join, leave, mute or toggle their camera. The participant count is
+/// limited to 1 .. 12.
 class MockDiscordSource : public DiscordSource
 {
     Q_OBJECT

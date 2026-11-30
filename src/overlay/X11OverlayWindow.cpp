@@ -17,9 +17,9 @@ QString X11OverlayWindow::backendName() const
 void X11OverlayWindow::platformSetup()
 {
     // Bypass = override-redirect: not in the task bar or client list, never
-    // takes focus. Verified on KWin 6.8 under XWayland: it is drawn above both
-    // Wayland-native and XWayland fullscreen windows (a managed window with
-    // WindowStaysOnTopHint alone is not guaranteed that).
+    // takes focus, and stacked above fullscreen windows (Wayland-native and
+    // XWayland ones under KWin), which WindowStaysOnTopHint on a managed
+    // window does not guarantee.
     setFlags(flags() | Qt::X11BypassWindowManagerHint | Qt::WindowStaysOnTopHint | Qt::Tool);
 }
 

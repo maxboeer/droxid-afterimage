@@ -23,6 +23,7 @@ public:
         captureDefaults();
     }
 
+    /// 5 .. 60.
     int framesPerSecond() const { return m_framesPerSecond; }
     void setFramesPerSecond(int fps) { assign(m_framesPerSecond, std::clamp(fps, 5, 60)); }
 
@@ -30,8 +31,8 @@ public:
     double quality() const { return m_quality; }
     void setQuality(double quality) { assign(m_quality, std::clamp(quality, 0.3, 1.0)); }
 
-    /// Captured size relative to the size a tile has on screen. 1 is exact;
-    /// more gives a slightly sharper picture for more CPU time.
+    /// Captured size relative to the size a tile has on screen, 0.5 .. 2.
+    /// 1 is exact; more gives a slightly sharper picture for more CPU time.
     double resolutionScale() const { return m_resolutionScale; }
     void setResolutionScale(double scale) { assign(m_resolutionScale, std::clamp(scale, 0.5, 2.0)); }
 

@@ -12,8 +12,9 @@ include(GNUInstallDirs)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Multimedia Network WebSockets Widgets DBus)
 qt_standard_project_setup(REQUIRES 6.8)
 
-# Optional integrations. Each one only adds a subclass of an abstract base;
-# the program still builds (with fewer backends) when one is missing.
+# Optional integrations: LayerShellQt and KGlobalAccel each add one subclass of
+# an abstract base, wayland-client only enables the layer-shell detection. The
+# program still builds, with fewer features, when one is missing.
 find_package(LayerShellQt QUIET)
 find_package(KF6GlobalAccel QUIET)
 find_package(PkgConfig QUIET)
@@ -160,7 +161,8 @@ if(BUILD_TESTING)
         qt_add_executable(${name} tests/auto/${name}.cpp)
         target_link_libraries(${name} PRIVATE dov dovplugin Qt6::Test)
         add_test(NAME ${name} COMMAND ${name})
-        # No display server and no access to the user's real config or session.
+        # No display server, and the user's config directory is redirected
+        # into the build tree.
         set_tests_properties(${name} PROPERTIES ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/test-config")
     endfunction()

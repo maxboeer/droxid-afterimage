@@ -72,8 +72,8 @@ SettingsPage {
         title: qsTr("Tile size")
         description: qsTr("Width of each video tile. Smaller tiles stay out of the way, larger ones are easier to read.")
         ValueSlider {
-            from: 80
-            to: 640
+            from: Settings.layout.minTileWidth
+            to: Settings.layout.maxTileWidth
             stepSize: 4
             value: Settings.layout.tileWidth
             format: v => qsTr("%1 px").arg(Math.round(v))
@@ -85,7 +85,7 @@ SettingsPage {
         description: qsTr("How many tiles sit next to each other before a new row starts. 1 gives a vertical strip along the edge.")
         SpinBox {
             from: 1
-            to: 8
+            to: Settings.layout.maxColumns
             editable: true
             value: Settings.layout.columns
             onValueModified: Settings.layout.columns = value
@@ -96,7 +96,7 @@ SettingsPage {
         description: qsTr("Empty space between neighbouring tiles.")
         ValueSlider {
             from: 0
-            to: 32
+            to: Settings.layout.maxSpacing
             stepSize: 1
             value: Settings.layout.spacing
             format: v => qsTr("%1 px").arg(Math.round(v))

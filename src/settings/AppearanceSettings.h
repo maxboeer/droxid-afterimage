@@ -28,9 +28,11 @@ public:
         captureDefaults();
     }
 
+    /// 0.1 .. 1.
     double opacity() const { return m_opacity; }
     void setOpacity(double opacity) { assign(m_opacity, std::clamp(opacity, 0.1, 1.0)); }
 
+    /// In pixels, 0 .. 48.
     int cornerRadius() const { return m_cornerRadius; }
     void setCornerRadius(int radius) { assign(m_cornerRadius, std::clamp(radius, 0, 48)); }
 
@@ -56,7 +58,8 @@ public:
     int speakingBorderWidth() const { return m_speakingBorderWidth; }
     void setSpeakingBorderWidth(int width) { assign(m_speakingBorderWidth, std::clamp(width, 0, 12)); }
 
-    /// Background of tiles that show an avatar instead of video.
+    /// Background of person tiles, visible wherever no video is drawn.
+    /// Screen share tiles always use a fixed dark colour.
     QColor tileColor() const { return m_tileColor; }
     void setTileColor(const QColor &color)
     {

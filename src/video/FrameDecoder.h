@@ -12,7 +12,7 @@ namespace dov {
 ///
 /// A decoder instance belongs to a single stream and is only ever called from
 /// one thread at a time, so stateful codecs (inter-frame prediction) fit the
-/// same interface as the stateless image codecs used today.
+/// same interface as the stateless image codecs (JPEG, WebP).
 class FrameDecoder
 {
 public:

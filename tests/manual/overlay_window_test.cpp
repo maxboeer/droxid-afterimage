@@ -9,6 +9,7 @@
 //
 // Stop it with SIGTERM (click-through windows cannot be closed by clicking).
 
+#include "app/UnixSignals.h"
 #include "overlay/OverlayWindow.h"
 #include "overlay/OverlayWindowFactory.h"
 
@@ -22,7 +23,6 @@
 #include <QTemporaryFile>
 #include <QTimer>
 
-#include <csignal>
 #include <cstdio>
 #include <unistd.h>
 
@@ -91,11 +91,6 @@ Qt::Corner parseCorner(const QString &s)
 
 } // namespace
 
-static void onSignal(int)
-{
-    QGuiApplication::quit();
-}
-
 int main(int argc, char **argv)
 {
     QString backend = u"auto"_s, scenario = u"static"_s;
@@ -119,8 +114,12 @@ int main(int argc, char **argv)
 
     OverlayWindowFactory::prepareEnvironment(OverlayWindowFactory::backendFromName(backend));
     QGuiApplication app(argc, argv);
-    std::signal(SIGTERM, onSignal);
-    std::signal(SIGINT, onSignal);
+    dov::UnixSignals signals;
+    QObject::connect(&signals, &dov::UnixSignals::terminationRequested, &app, [] {
+        std::puts("exiting");
+        std::fflush(stdout);
+        QCoreApplication::quit();
+    });
 
     QQmlEngine engine;
     Logger logger;
@@ -160,7 +159,7 @@ int main(int argc, char **argv)
     QTimer timer;
     int step = 0;
     if (scenario == u"resize") {
-        // 3 -> 2 -> 1 -> 0 (hidden) -> 1 -> 2 -> 3 ...
+        // Starting at level 3: 2, 1, 0 (hidden), 1, 2, 3, 0 (hidden), 3, then repeating.
         static const int levels[] = {2, 1, 0, 1, 2, 3, 0, 3};
         timer.setInterval(interval ? interval : 1000);
         QObject::connect(&timer, &QTimer::timeout, [&] { setLevel(levels[step++ % 8]); });

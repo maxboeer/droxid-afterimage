@@ -12,7 +12,7 @@ SettingsPage {
 
     SettingRow {
         title: qsTr("Show yourself")
-        description: qsTr("Include your own camera. Turn it off if you do not need to see yourself.")
+        description: qsTr("Show a tile for yourself. Turn it off if you do not need to see yourself.")
         Switch {
             checked: Settings.participants.showSelf
             onToggled: Settings.participants.showSelf = checked

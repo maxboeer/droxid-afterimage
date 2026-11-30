@@ -129,7 +129,7 @@ Item {
             }
             EditButton {
                 text: "+"
-                enabled: chrome.tilesPerRow < 8
+                enabled: chrome.tilesPerRow < Settings.layout.maxColumns
                 onClicked: chrome.tilesPerRowRequested(chrome.tilesPerRow + 1)
             }
             Item { width: 8; height: 1 }

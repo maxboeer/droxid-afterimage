@@ -44,7 +44,8 @@ public:
     };
     Q_ENUM(ConnectionState)
 
-    /// Not default-constructible, so the QML engine uses create().
+    /// Not default-constructible, so that the QML engine uses create() and
+    /// with it the instance owned by the application.
     explicit AppController(QObject *parent);
     ~AppController() override;
     static AppController *create(QQmlEngine *qmlEngine, QJSEngine *jsEngine);

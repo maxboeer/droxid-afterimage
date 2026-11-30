@@ -25,8 +25,9 @@ class OverlayController : public QObject
     Q_PROPERTY(QSize editArea READ editArea NOTIFY editAreaChanged FINAL)
     Q_PROPERTY(QString statusText READ statusText NOTIFY statusTextChanged FINAL)
 public:
-    /// Deliberately not default-constructible: the QML engine would otherwise
-    /// construct its own instance instead of calling create().
+    /// Not default-constructible on purpose: a default-constructible QML
+    /// singleton type is instantiated by the QML engine itself, bypassing
+    /// create() and the instance owned by the application.
     explicit OverlayController(QObject *parent);
     ~OverlayController() override;
 

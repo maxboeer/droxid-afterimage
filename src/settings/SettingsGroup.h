@@ -26,7 +26,11 @@ public:
     /// Section name in the config file.
     QString name() const { return m_name; }
 
+    /// Reads the group's section. Values go through the property setters,
+    /// which therefore must validate (clamp) what they are given; missing or
+    /// unparsable keys leave the current value.
     void load(const QSettings &file);
+    /// Writes every setting of the group, including those at their default.
     void save(QSettings &file) const;
 
     Q_INVOKABLE void resetToDefaults();

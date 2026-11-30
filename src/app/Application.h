@@ -24,8 +24,10 @@ namespace dov {
 
 class OverlayWindow;
 
-/// Composition root: creates the Discord source, the overlay window and the
-/// scene's data, and connects them. Nothing else knows about all three.
+/// Composition root: owns the settings, the Discord source, the overlay
+/// window with its scene data, the settings window, the remote control, the
+/// global shortcuts and the tray icon, and connects them. Nothing else knows
+/// about all of them.
 class Application : public QObject
 {
     Q_OBJECT

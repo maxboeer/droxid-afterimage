@@ -12,7 +12,7 @@ namespace dov {
 /// There is one "person" tile per participant, which shows the camera when
 /// there is one and the avatar otherwise, plus one extra tile per screen
 /// share. Tile ids are stable across updates, so the model only ever inserts,
-/// removes and changes rows; delegates (and their video sinks) survive
+/// removes, moves and changes rows; delegates (and their video sinks) survive
 /// everything else that happens in the call.
 class TileModel : public QAbstractListModel
 {

@@ -244,7 +244,7 @@ bool Application::previewWanted() const
 void Application::setupTrayIcon()
 {
     if (!QSystemTrayIcon::isSystemTrayAvailable()) {
-        qCInfo(lcApp) << "no system tray available; quit with SIGTERM or Ctrl+C";
+        qCInfo(lcApp) << "no system tray available; quit with \"discord-overlay --quit\", SIGTERM or Ctrl+C";
         return;
     }
 

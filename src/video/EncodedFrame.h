@@ -5,8 +5,9 @@
 
 namespace dov {
 
-/// Wire codecs a source may deliver. The numeric values are part of the
-/// protocol between the injected agent and the overlay (see agent.js).
+/// Wire codecs a source may deliver. The numeric values are part of the wire
+/// protocol between the injected agent and the overlay (see AgentServer.h);
+/// the agent only sends Jpeg.
 enum class FrameCodec : quint8 {
     Jpeg = 1,
     WebP = 2,

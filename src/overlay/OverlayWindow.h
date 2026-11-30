@@ -36,11 +36,13 @@ public:
     /// Human readable backend name for logs ("layer-shell", "x11", ...).
     virtual QString backendName() const = 0;
 
-    /// Loads the scene and applies the platform setup. Call once, before
-    /// setOverlayEnabled(true). The scene's root item must size itself
-    /// (width/height) to its content; a 0x0 root means "nothing to show".
+    /// Loads the scene and applies the platform setup. Call once. Placement,
+    /// interactivity and the enabled flag set before this call are applied by
+    /// it. The scene's root item must size itself (width/height) to its
+    /// content; a 0x0 root means "nothing to show".
     void initialize(const QUrl &sceneUrl);
 
+    /// Moves the overlay. Naming another screen emits screenSizeChanged().
     void setPlacement(const OverlayPlacement &placement);
     const OverlayPlacement &placement() const { return m_placement; }
 

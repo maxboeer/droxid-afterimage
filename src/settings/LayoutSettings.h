@@ -24,6 +24,11 @@ class LayoutSettings : public SettingsGroup
     Q_PROPERTY(int tileWidth READ tileWidth WRITE setTileWidth NOTIFY changed FINAL)
     Q_PROPERTY(int columns READ columns WRITE setColumns NOTIFY changed FINAL)
     Q_PROPERTY(int spacing READ spacing WRITE setSpacing NOTIFY changed FINAL)
+    // Limits, for the user interface. Not settings: constant and not stored.
+    Q_PROPERTY(int minTileWidth MEMBER minTileWidth CONSTANT STORED false FINAL)
+    Q_PROPERTY(int maxTileWidth MEMBER maxTileWidth CONSTANT STORED false FINAL)
+    Q_PROPERTY(int maxColumns MEMBER maxColumns CONSTANT STORED false FINAL)
+    Q_PROPERTY(int maxSpacing MEMBER maxSpacing CONSTANT STORED false FINAL)
 public:
     /// The screen corner the overlay is attached to. Tiles of people joining
     /// are added growing away from it.
@@ -31,8 +36,9 @@ public:
     Q_ENUM(Corner)
 
     static constexpr int minTileWidth = 80;
-    static constexpr int maxTileWidth = 1280;
+    static constexpr int maxTileWidth = 960;
     static constexpr int maxColumns = 8;
+    static constexpr int maxSpacing = 32;
 
     explicit LayoutSettings(QObject *parent = nullptr)
         : SettingsGroup(QStringLiteral("layout"), parent)
@@ -62,7 +68,7 @@ public:
     void setColumns(int columns) { assign(m_columns, std::clamp(columns, 1, maxColumns)); }
 
     int spacing() const { return m_spacing; }
-    void setSpacing(int spacing) { assign(m_spacing, std::clamp(spacing, 0, 64)); }
+    void setSpacing(int spacing) { assign(m_spacing, std::clamp(spacing, 0, maxSpacing)); }
 
     /// Where the top-left of an overlay of @p size lies on a screen of
     /// @p screen size with the current corner and margins.
